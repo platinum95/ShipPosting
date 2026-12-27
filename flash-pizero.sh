@@ -228,6 +228,10 @@ touch "$MNT/ssh"
     echo "runcmd:"
     echo "  # Don't leave the Wi-Fi passphrase lying around on the FAT boot partition"
     echo "  - [ sed, -i, '/password:/d', /boot/firmware/network-config ]"
+    echo
+    echo "# Wi-Fi only connects from the second boot on, so restart once when the first one is done."
+    echo "power_state:"
+    echo "  mode: reboot"
 } > "$MNT/user-data"
 
 cat > "$MNT/network-config" <<EOF
@@ -259,7 +263,8 @@ rmdir "$MNT"
 MNT=""
 
 log "Done. Insert the card into the Pi Zero 2 W and power it on."
-echo "    First boot takes a few minutes (filesystem resize + cloud-init + a reboot)."
+echo "    First boot takes a few minutes (filesystem resize + cloud-init), then it restarts by itself."
+echo "    If it isn't on the network after 5 minutes, unplug it and plug it back in once."
 echo "    If this PC knew the old card, forget its SSH host key first:"
 echo "        ssh-keygen -R $HOSTNAME_.local"
 echo "    Then finish the setup, with the SDR connected:"

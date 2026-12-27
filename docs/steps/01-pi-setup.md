@@ -17,9 +17,6 @@
 
 Keep Wi-Fi on until step 9. Don't store Wi-Fi details or keys in the project.
 
-The Pi currently runs the 32-bit OS it was already flashed with, and will be reflashed later. Until then, builds from
-step 3 won't run on it, because they are 64-bit.
-
 ## Flash script
 
 `flash-pizero.sh` writes the 64-bit OS to an SD card and sets up the user, SSH keys and Wi-Fi. It **erases the card**, so
@@ -32,8 +29,7 @@ sudo ./flash-pizero.sh -H HOSTNAME /dev/sdX
 It asks for the Wi-Fi details and login password, checks the image's checksum, and refuses internal drives. It also puts
 a copy of the setup script on the card. Raspberry Pi Imager works too.
 
-Status: its options, refusals and the files it writes were tested against an image file. **Verify** it on a real card
-and Pi.
+The Pi restarts once by itself after the first boot. If it isn't on the network after 5 minutes, turn it off and on again.
 
 ## Setup script
 
@@ -57,24 +53,24 @@ a reflash.
 ## Done when
 
 - [x] SSH works with a key after a reboot.
-- [ ] `uname -m` prints `aarch64`.
+- [x] `uname -m` prints `aarch64`.
 - [x] `/dev/spidev0.0` exists and `lsusb` lists the SDR.
 - [x] `vcgencmd get_throttled` reports `0x0` with the SDR attached.
 
 ## Results
 
-Measured 2026-12-27 on a Pi Zero 2 W Rev 1.0, after running the setup script with `--slim` and rebooting.
+Measured 2026-12-27 on a Pi Zero 2 W Rev 1.0, with both scripts run on a new card.
 
 | | |
 |---|---|
-| OS | Raspbian 13 (trixie), 32-bit, kernel 6.18 |
-| `uname -m` | `armv7l`, so the `aarch64` check stays open until the reflash |
-| Memory | 472 MB total, 350 MB available with AIS-catcher running |
-| Boot | 22.9 s (5.8 s kernel, 17.1 s userspace) |
+| OS | Debian 13 (trixie), 64-bit, kernel 6.18 |
+| `uname -m` | `aarch64` |
+| Memory | 415 MB total, 270 MB available with AIS-catcher running |
+| Boot | **Verify** after the restart that applies `--slim`. It was 39.0 s before `--slim` |
 | SDR | Detected as `0bda:2838`, RTL2838 with an R820T tuner |
-| Power | `0x0` throughout an hour of reception, and after the reboot |
+| Power | `0x0` with AIS-catcher receiving |
 
-- SSH, SPI, the SDR and the AIS-catcher service all came back after the reboot without help.
-- The setup script has only been run on the 32-bit OS, which already had SPI and the `--slim` changes. **Verify** it on
-  a fresh 64-bit card.
+- On the first boot the Pi didn't join the Wi-Fi, although the settings were right. It connected at once on the second. The
+  flash script now restarts the Pi by itself after the first boot. **Verify** on the next flash.
+- The Pi ran the 32-bit OS before this: 472 MB total and 350 MB available memory, and a 22.9 s boot with `--slim`.
 - One session on 2026-12-14 ended without a clean shutdown, cause unknown. Suspect the power supply if it happens again.

@@ -86,7 +86,7 @@ With networking off, the Pi can't fetch the time and its clock may be wrong afte
 
 | # | Step | Needs | Status |
 |---|---|---|---|
-| 1 | [Pi setup](steps/01-pi-setup.md) | Pi | Done, but on a 32-bit OS; reflash to 64-bit before running our app on it |
+| 1 | [Pi setup](steps/01-pi-setup.md) | Pi | Done |
 | 2 | [AIS reception](steps/02-ais-reception.md) | 1 | Software working; antenna, reception and recording need the final location |
 | 3 | [Rust project and dev workflow](steps/03-rust-project.md) | 1 for deploying | Done on the PC; deploy not yet tried on the Pi |
 | 4 | [Testbed](steps/04-testbed.md) | 3 | Done on the PC; Pi checks open |

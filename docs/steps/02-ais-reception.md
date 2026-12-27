@@ -74,6 +74,8 @@ One hour by hand with `AIS-catcher -v 10 -o 5 -M T`, automatic tuner gain, `rtla
 | AIS-catcher memory | 20 MB |
 | Power | `0x0` in all 365 samples |
 
+- That hour was on the 32-bit OS. On the 64-bit OS since, the same version uses about 15% of one core and 22 MB, at 40 °C.
+  That was a 45-second check, not another hour.
 - The default 1536K sample rate keeps up, so `-s 288K` isn't needed.
 - The JSON output was tested with published sample messages of types 1, 4 and 5 read from a file, through both the command-line
   form and the service's own config. All arrived on port 10110 with `rxuxtime`, and names and dimensions for type 5.
