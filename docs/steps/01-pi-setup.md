@@ -11,20 +11,55 @@
 ## Tasks
 
 1. Flash **Raspberry Pi OS Lite, 64-bit** with Raspberry Pi Imager. Set hostname, user, Wi-Fi and SSH key there.
-2. Confirm SSH from the PC, then update packages.
-3. Enable SPI with `sudo raspi-config`, reboot, and check that `/dev/spidev0.0` exists.
-4. Connect the SDR and check it appears in `lsusb`.
-5. Record baselines below: OS version, `uname -m`, `free -h`, `systemd-analyze`.
+2. Confirm SSH from the PC, and connect the SDR.
+3. Run the setup script below, and reboot if it says to.
+4. Record baselines below: OS version, `uname -m`, `free -h`, `systemd-analyze`.
 
 Keep Wi-Fi on until step 9. Don't store Wi-Fi details or keys in the project.
 
+The Pi currently runs the 32-bit OS it was already flashed with, and will be reflashed later. Until then, builds from
+step 3 won't run on it, because they are 64-bit.
+
+## Setup script
+
+`scripts/pi-setup.sh` updates packages, enables SPI, and installs and configures AIS-catcher (step 2). It is written
+for both 32-bit and 64-bit Raspberry Pi OS, is safe to rerun, and never reboots or touches Wi-Fi.
+
+```bash
+scp scripts/pi-setup.sh user@host:
+ssh -t user@host ./pi-setup.sh --slim
+```
+
+`--slim` is optional. It turns off Bluetooth, audio, HDMI graphics, background update timers and other things a
+headless Pi doesn't need.
+
+The script stops if AIS-catcher's installer has changed since we read it. Read the new one, then update the checksum
+in the script. The AIS-catcher package itself is always the latest development build, so its version can differ after
+a reflash.
+
+Reflashing erases the card, so copy anything you want to keep off it first.
+
 ## Done when
 
-- [ ] SSH works with a key after a reboot.
+- [x] SSH works with a key after a reboot.
 - [ ] `uname -m` prints `aarch64`.
-- [ ] `/dev/spidev0.0` exists and `lsusb` lists the SDR.
-- [ ] `vcgencmd get_throttled` reports `0x0` with the SDR attached.
+- [x] `/dev/spidev0.0` exists and `lsusb` lists the SDR.
+- [x] `vcgencmd get_throttled` reports `0x0` with the SDR attached.
 
 ## Results
 
-_None yet._
+Measured 2026-12-27 on a Pi Zero 2 W Rev 1.0, after running the setup script with `--slim` and rebooting.
+
+| | |
+|---|---|
+| OS | Raspbian 13 (trixie), 32-bit, kernel 6.18 |
+| `uname -m` | `armv7l`, so the `aarch64` check stays open until the reflash |
+| Memory | 472 MB total, 350 MB available with AIS-catcher running |
+| Boot | 22.9 s (5.8 s kernel, 17.1 s userspace) |
+| SDR | Detected as `0bda:2838`, RTL2838 with an R820T tuner |
+| Power | `0x0` throughout an hour of reception, and after the reboot |
+
+- SSH, SPI, the SDR and the AIS-catcher service all came back after the reboot without help.
+- The setup script has only been run on the 32-bit OS, which already had SPI and the `--slim` changes. **Verify** it on
+  a fresh 64-bit card.
+- One session on 2026-12-14 ended without a clean shutdown, cause unknown. Suspect the power supply if it happens again.
