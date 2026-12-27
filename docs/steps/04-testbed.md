@@ -25,7 +25,7 @@ The simulator emits JSON rather than ready-made ship records, so our parser is a
 
 - **`udp`**: live messages from AIS-catcher. The app doesn't care which machine sent them.
 - **`replay`**: a recording, at real or faster speed. Recordings therefore need a receive time per message:
-  either AIS-catcher's `rxuxtime` (added by `-M T`) or one added by our own recorder.
+  AIS-catcher's `rxuxtime`, added by `-M T`. Lines without one follow straight after the line before.
 - **`sim`**: ships generated from a scenario file.
 
 ### Live radio on the PC
@@ -54,12 +54,17 @@ Starting set:
 
 ## Output modules
 
-One trait, `DisplayOutput`: show this frame using this refresh mode (full, fast or partial), then report when done
+One trait, `DisplayOutput`: show this frame using this refresh mode (full, fast or partial), and return when done
 or failed. The caller picks the mode, so refresh rules are tested the same way everywhere.
 
+`output::run` tells the core when each refresh has finished, and the core sends at most one frame at a time. So
+frames never queue up, and the gap between refreshes is measured from the end of the last one. It also logs a
+warning, for every output, when the app breaks a refresh limit.
+
 - **`epaper`**: the real panel (step 7).
-- **`png`**: one numbered file per refresh, with time and refresh mode in the filename.
-- **`window`**: the emulator, using `minifb`. **Verify** it works on this PC's Wayland session.
+- **`png`**: one numbered file per refresh, with time and refresh mode in the filename. Each run gets its own folder
+  in `out/`.
+- **`window`**: the emulator, using `minifb`. It works on this PC's Wayland session with no extra packages.
 
 ### What the emulator imitates
 
@@ -68,15 +73,28 @@ or failed. The caller picks the mode, so refresh rules are tested the same way e
 - A flash on full refresh, and none on partial.
 - Rough ghosting that builds up with partial refreshes and clears on a full one.
 - A status line outside the panel area: mode, time since last refresh, and partials since the last full.
-- A warning in the log when the app breaks a refresh limit.
 
-Timing and flashing can be turned off for quick UI work. Ghosting is only a reminder. How real partial refreshes
+`--instant` turns timing and flashing off for quick UI work. Ghosting is only a reminder. How real partial refreshes
 look, and how much ghosting is acceptable, must be judged on the panel.
 
 ## Time
 
 The app takes time from one clock object, never directly from the system. Simulated and replayed runs can go faster,
-for example `--speed 20`, and every timeout, age and refresh limit scales with it. Live input always runs at 1x.
+for example `--speed 60`, and every timeout, age and refresh limit scales with it. Live input always runs at 1x.
+Emulated refreshes speed up too, so above about 60x they are too quick to see.
+
+## Commands
+
+`--config config.example.toml` can be left out once you have a `config.toml`.
+
+| Command | Does |
+|---|---|
+| `cargo run -- --config config.example.toml --input sim --output window --speed 60` | Simulated ships in the emulator |
+| `cargo run -- --config config.example.toml --input replay --recording FILE --output window` | A recording in the emulator |
+| `cargo run -- --config config.example.toml --input udp --output window --refresh-gap 10` | Live messages, updating more often than the real panel should |
+| `cargo run -- --config config.example.toml --input sim --output png --speed 1000` | Save PNGs quickly |
+
+Close the window or press Escape to quit. `cargo run -- --help` lists the rest.
 
 ## Tasks
 
@@ -88,11 +106,17 @@ for example `--speed 20`, and every timeout, age and refresh limit scales with i
 
 ## Done when
 
-- [ ] `sim` and `replay` both drive the window and PNG outputs on the PC.
+- [x] `sim` and `replay` both drive the window and PNG outputs on the PC.
 - [ ] The same binary options work on the Pi with PNG output.
-- [ ] The same scenario and seed always produce the same messages.
+- [x] The same scenario and seed always produce the same messages.
 - [ ] Live messages from the Pi appear in the window on the PC.
 
 ## Results
 
-_None yet._
+- Inputs `udp`, `replay` and `sim`, and outputs `png` and `window`, all work on the PC. UDP was tested with messages
+  sent from the PC itself, not from the Pi or a real radio.
+- Only the `passing-ship` scenario exists. Add the others with the steps that need them; `silence` and `awkward-data`
+  need new scenario settings.
+- The tests also pass as a Pi build under emulation, but nothing has run on the Pi yet.
+- `src/app.rs` is the temporary message list. Steps 5, 6 and 8 replace it, keeping its one-frame-at-a-time logic.
+- The `--refresh-gap` option is temporary too, until step 8 adds refresh settings.

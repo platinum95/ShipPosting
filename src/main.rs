@@ -1,9 +1,20 @@
 use std::path::PathBuf;
 use std::process::ExitCode;
+use std::sync::mpsc;
+use std::thread;
+use std::time::Duration;
 
-use clap::Parser;
+use clap::{Parser, ValueEnum};
 use log::{error, info};
+use shipposting::app::{self, Event};
+use shipposting::clock::Clock;
 use shipposting::config::Config;
+use shipposting::input::replay::ReplayInput;
+use shipposting::input::sim::{Scenario, SimInput};
+use shipposting::input::udp::UdpInput;
+use shipposting::input::{InputError, MessageInput, MessageSink};
+use shipposting::output::png::PngOutput;
+use shipposting::output::{self, DisplayOutput, OutputError};
 
 /// Shows nearby ships on an e-paper display using AIS.
 #[derive(Parser)]
@@ -12,23 +23,153 @@ struct Args {
     /// Settings file
     #[arg(long, default_value = "config.toml")]
     config: PathBuf,
+
+    /// Where AIS messages come from
+    #[arg(long, value_enum, default_value_t = Input::Udp)]
+    input: Input,
+
+    /// Recording to play, for --input replay
+    #[arg(long, value_name = "FILE", required_if_eq("input", "replay"))]
+    recording: Option<PathBuf>,
+
+    /// Scenario to simulate, for --input sim
+    #[arg(
+        long,
+        value_name = "FILE",
+        default_value = "scenarios/passing-ship.toml"
+    )]
+    scenario: PathBuf,
+
+    /// Where to show the screen
+    #[arg(long, value_enum)]
+    output: Output,
+
+    /// Folder for --output png. Each run gets its own subfolder
+    #[arg(long, value_name = "FOLDER", default_value = "out")]
+    png_dir: PathBuf,
+
+    /// Double the size of the window
+    #[cfg(feature = "window")]
+    #[arg(long)]
+    double_size: bool,
+
+    /// Skip the refresh time and flashing in the window
+    #[cfg(feature = "window")]
+    #[arg(long)]
+    instant: bool,
+
+    /// Run faster than real time. Not for --input udp
+    #[arg(long, default_value_t = 1.0, value_parser = parse_speed)]
+    speed: f64,
+
+    /// Seconds between refreshes. Below 180 is too often for the real panel
+    #[arg(long, value_name = "SECONDS", default_value_t = 180)]
+    refresh_gap: u64,
+}
+
+#[derive(Clone, Copy, PartialEq, ValueEnum)]
+enum Input {
+    /// Live messages from AIS-catcher
+    Udp,
+    /// A recording
+    Replay,
+    /// Made-up ships
+    Sim,
+}
+
+#[derive(Clone, Copy, ValueEnum)]
+enum Output {
+    /// PNG files
+    Png,
+    /// A window that imitates the panel
+    #[cfg(feature = "window")]
+    Window,
+}
+
+fn parse_speed(text: &str) -> Result<f64, String> {
+    match text.parse() {
+        Ok(speed) if (0.1..=1000.0).contains(&speed) => Ok(speed),
+        _ => Err("must be a number from 0.1 to 1000".into()),
+    }
 }
 
 fn main() -> ExitCode {
     // Logs go to stderr. Set RUST_LOG=debug for more detail.
     env_logger::Builder::from_env(env_logger::Env::default().default_filter_or("info")).init();
-
-    let config = match Config::load(&Args::parse().config) {
-        Ok(config) => config,
+    match run(&Args::parse()) {
+        Ok(()) => ExitCode::SUCCESS,
         Err(e) => {
             error!("{e}");
-            return ExitCode::FAILURE;
+            ExitCode::FAILURE
         }
-    };
-    info!(
-        "config loaded: {} geofence points, UDP input on {}",
-        config.geofence.points.len(),
-        config.udp_listen
-    );
-    ExitCode::SUCCESS
+    }
+}
+
+fn run(args: &Args) -> Result<(), String> {
+    let config = Config::load(&args.config).map_err(|e| e.to_string())?;
+    if args.input == Input::Udp && args.speed != 1.0 {
+        return Err("--speed only works with --input replay or sim".into());
+    }
+    let input = open_input(args, &config)?;
+    let clock = Clock::new(args.speed);
+    let mut output = open_output(args, clock)?;
+
+    let (event_sender, events) = mpsc::channel();
+    let (frame_sender, frames) = mpsc::channel();
+
+    let input_events = event_sender.clone();
+    thread::spawn(move || {
+        match input.run(&clock, &MessageSink::new(input_events.clone())) {
+            Ok(()) => info!("no more messages"),
+            Err(InputError::Stopped) => return,
+            Err(InputError::Failed(e)) => error!("{e}"),
+        }
+        // Fails only if the app is stopping anyway.
+        let _ = input_events.send(Event::InputEnded);
+    });
+    let min_gap = Duration::from_secs(args.refresh_gap);
+    thread::spawn(move || app::run(&events, &frame_sender, &clock, min_gap));
+
+    match output::run(output.as_mut(), &frames, &event_sender, &clock) {
+        Ok(()) | Err(OutputError::Closed) => Ok(()),
+        Err(OutputError::Failed(e)) => Err(e),
+    }
+}
+
+fn open_input(args: &Args, config: &Config) -> Result<Box<dyn MessageInput>, String> {
+    Ok(match args.input {
+        Input::Udp => {
+            let address = config.udp_listen;
+            let input = UdpInput::bind(address)
+                .map_err(|e| format!("can't listen for UDP on {address}: {e}"))?;
+            info!("listening for UDP on {address}");
+            Box::new(input)
+        }
+        Input::Replay => {
+            let path = args.recording.as_ref().expect("clap requires it");
+            let input = ReplayInput::open(path)
+                .map_err(|e| format!("can't open recording {}: {e}", path.display()))?;
+            Box::new(input)
+        }
+        Input::Sim => Box::new(SimInput::new(&Scenario::load(&args.scenario)?)),
+    })
+}
+
+fn open_output(args: &Args, clock: Clock) -> Result<Box<dyn DisplayOutput>, String> {
+    Ok(match args.output {
+        Output::Png => {
+            let output = PngOutput::create(&args.png_dir, clock)
+                .map_err(|e| format!("can't save to {}: {e}", args.png_dir.display()))?;
+            Box::new(output)
+        }
+        #[cfg(feature = "window")]
+        Output::Window => {
+            use shipposting::output::window::WindowOutput;
+            match WindowOutput::open(clock, args.double_size, args.instant) {
+                Ok(output) => Box::new(output),
+                Err(OutputError::Failed(e)) => return Err(e),
+                Err(OutputError::Closed) => return Err("the window closed".into()),
+            }
+        }
+    })
 }

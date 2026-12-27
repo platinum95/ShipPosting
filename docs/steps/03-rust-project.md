@@ -8,29 +8,33 @@ One package with a library and a thin binary:
 
 ```text
 src/main.rs        arguments, config, starting threads
+src/app.rs         connects input to output; a temporary message list for now
 src/config.rs      typed config and validation
 src/clock.rs       real or sped-up time
+src/frame.rs       the black and white image every output shows
 src/input/         input trait; udp, replay and sim modules
 src/message.rs     JSON parsing
 src/tracker.rs     ship state and geofence
 src/scheduler.rs   what to show, and when
-src/render/        framebuffer and one module per screen
+src/render/        one module per screen
 src/output/        output trait; epaper, window and png modules
 scenarios/         simulated ship scenarios
 config.example.toml
 ```
 
-Core modules must not depend on anything in `input/` or `output/` beyond the traits. Step 4 defines those.
+Core modules must not depend on anything in `input/` or `output/` beyond their shared types. See step 4.
 
-In use: `clap`, `env_logger`, `log`, `serde`, `toml`. To add when first needed: `serde_json`, `embedded-graphics`,
-`u8g2-fonts`, `png`.
+In use: `clap`, `embedded-graphics`, `env_logger`, `log`, `png`, `serde`, `serde_json`, `toml`. To add in step 6:
+`u8g2-fonts`.
 
 Two Cargo features keep each machine's build free of what it can't use:
 
 | Feature | Adds | Built for |
 |---|---|---|
 | `epaper` | `epdsi`, `linux-embedded-hal` | Pi |
-| `window` (add in step 4) | `minifb` | PC |
+| `window` (on by default) | `minifb` | PC |
+
+Pi builds therefore need `--no-default-features --features epaper`.
 
 ## Cross-compiling
 
@@ -47,9 +51,9 @@ needed. This works while every dependency is pure Rust; a crate that compiles C 
 | Command | Does |
 |---|---|
 | `cargo test` | Tests on the PC |
-| `cargo test --target aarch64-unknown-linux-musl --target-dir target/pi` | Same tests as a Pi build, emulated |
+| `cargo test --no-default-features --features epaper --target aarch64-unknown-linux-musl --target-dir target/pi` | Same tests as a Pi build, emulated |
 | `cargo clippy --all-targets -- -D warnings` | Lint |
-| `cargo run -- --config config.example.toml` | Run on the PC |
+| See [step 4](04-testbed.md) | Run on the PC |
 | `SHIPPOSTING_PI=user@host scripts/deploy.sh` | Build, copy to `~/shipposting/` on the Pi, restart the service if installed |
 
 Set `RUST_LOG=debug` for more logging.

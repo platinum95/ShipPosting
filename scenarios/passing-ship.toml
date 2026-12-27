@@ -1,0 +1,31 @@
+# A cargo ship passes through the geofence in config.example.toml from west to
+# east. A yacht stays outside it.
+
+seed = 1
+duration_min = 30
+
+[[ship]]
+mmsi = 235000001
+class = "A"
+name = "EXAMPLE TRADER"
+callsign = "EXMP1"
+shiptype = 70 # cargo
+destination = "SOMEWHERE EAST"
+size = { to_bow = 120, to_stern = 30, to_port = 14, to_starboard = 10 }
+route = [
+    { lat = 40.015, lon = -40.06, knots = 12 },
+    { lat = 40.015, lon = -39.94 },
+]
+
+[[ship]]
+mmsi = 235000002
+class = "B"
+name = "MADE UP YACHT"
+callsign = "EXMP2"
+shiptype = 36 # sailing
+size = { to_bow = 8, to_stern = 4, to_port = 2, to_starboard = 2 }
+start_min = 3
+route = [
+    { lat = 40.03, lon = -39.97, knots = 5 },
+    { lat = 40.05, lon = -40.01 },
+]

@@ -1,4 +1,5 @@
 /target/
+/out/
 
 # These reveal the home location
 /config.toml

@@ -9,7 +9,7 @@ set -euo pipefail
 target=aarch64-unknown-linux-musl
 
 cd "$(dirname "$0")/.."
-cargo build --release --features epaper --target "$target" --target-dir target/pi
+cargo build --release --no-default-features --features epaper --target "$target" --target-dir target/pi
 
 # rsync replaces the file in one step, so this works while the app is running.
 rsync -z --mkpath "target/pi/$target/release/shipposting" "$SHIPPOSTING_PI:shipposting/shipposting"

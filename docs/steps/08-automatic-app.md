@@ -7,8 +7,8 @@
 - **Input:** runs the chosen input module and forwards messages over a channel.
 - **Core:** owns the tracker and scheduler, and renders.
 - **Output:** runs the chosen output module and draws the newest frame. Keep it on the main thread, which
-  window libraries can require. A refresh takes seconds, so it must not block the core. If frames queue
-  up, keep only the latest.
+  window libraries can require. A refresh takes seconds, so it must not block the core. The core
+  sends one frame at a time and waits to hear that it is shown (built in step 4).
 
 ## Screen rules
 
