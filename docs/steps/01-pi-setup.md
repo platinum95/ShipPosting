@@ -65,11 +65,12 @@ Measured 2026-12-27 on a Pi Zero 2 W Rev 1.0, with both scripts run on a new car
 |---|---|
 | OS | Debian 13 (trixie), 64-bit, kernel 6.18 |
 | `uname -m` | `aarch64` |
-| Memory | 415 MB total, 270 MB available with AIS-catcher running |
-| Boot | **Verify** after the restart that applies `--slim`. It was 39.0 s before `--slim` |
+| Memory | 462 MB total, 305 MB available with AIS-catcher running |
+| Boot | 21.8 s (5.6 s kernel, 16.1 s userspace). It was 39.0 s before `--slim` |
 | SDR | Detected as `0bda:2838`, RTL2838 with an R820T tuner |
-| Power | `0x0` with AIS-catcher receiving |
+| Power | `0x0` with AIS-catcher receiving, and after the reboot |
 
+- SSH, SPI, the SDR and the AIS-catcher service all came back after the reboot without help.
 - On the first boot the Pi didn't join the Wi-Fi, although the settings were right. It connected at once on the second. The
   flash script now restarts the Pi by itself after the first boot. **Verify** on the next flash.
 - The Pi ran the 32-bit OS before this: 472 MB total and 350 MB available memory, and a 22.9 s boot with `--slim`.
