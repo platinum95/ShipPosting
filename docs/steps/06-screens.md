@@ -34,7 +34,7 @@ Up to 20 rows: name, type, last seen as an age. Newest first. Shorten long text 
 
 - Coastline source: [OpenStreetMap land polygons](https://osmdata.openstreetmap.de/data/land-polygons.html)
   (WGS84). A PC-side script clips and simplifies them to our area; only the small result is shipped.
-- **Verify** the detail is good enough. Rivers above the coastline limit and docks may need OSM water areas too.
+- The land polygons alone are detailed enough. See Results.
 - Projection: scale longitude by the cosine of the centre latitude. That is accurate enough at this size.
 - Land white, water in a light dot pattern, ships as solid markers pointing along heading, or course if absent.
   Draw a circle if there is neither. Ignore the course of a stopped ship, which is only GPS noise.
@@ -50,16 +50,16 @@ Up to 20 rows: name, type, last seen as an age. Newest first. Shorten long text 
 - [x] Image comparison tests cover each screen: normal, empty, missing data and very long names.
 - [ ] Replayed real data looks good for all three screens.
 - [x] The user has approved the layouts from the PNGs.
-- [ ] The map shows the real coastline of our area.
+- [x] The map shows the real coastline of our area.
 
 ## Results
 
 - All three screens work on the PC, in `src/render/`. `--screen geofence`, `table` or `map` picks one until step 8.
-- **Only tested with simulated ships and a made-up coastline.** There is no recording yet, because reception needs the
+- **Only tested with simulated ships.** There is no recording yet, because reception needs the
   final location. Nothing has run on the Pi or the panel, but the tests, including the images, pass as a Pi build under
   emulation.
-- **The real map isn't made yet.** It needs `config.toml`, the map area and a 930 MB download. `scripts/make-map.py`
-  was tested on a small file in the same format as the download, made from the made-up coastline.
+- The real map is made: 20 x 32 km, centred on home, 16 kB. Harbours, piers and islands are clear, so it doesn't need
+  OSM water areas. The upper parts of rivers are missing, which is fine at this size.
 - `tests/screens.rs` compares screens with the images in `tests/images/`. After a deliberate change, run
   `UPDATE_IMAGES=1 cargo test --test screens` and look at what changed.
 - The `busy-port` scenario has 45 ships. Simulated Class B ships no longer send a heading, like most real ones.

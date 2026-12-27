@@ -280,11 +280,14 @@ fn label_places(ship: Point, size: Size) -> [Rectangle; 8] {
     let gap = MARKER_REACH + 1;
     let (right, left) = (gap, -gap - width);
     let (above, below) = (-gap - height, gap);
+    // Near the side of the screen, slide along to stay on it.
+    let furthest = (Frame::WIDTH as i32 - width).max(0);
+    let middle = (ship.x - width / 2).clamp(0, furthest) - ship.x;
     [
         (right, -height / 2),
         (left, -height / 2),
-        (-width / 2, above),
-        (-width / 2, below),
+        (middle, above),
+        (middle, below),
         (right - 6, above + 6),
         (right - 6, below - 6),
         (left + 6, above + 6),
@@ -319,4 +322,19 @@ fn draw_footer(frame: &mut Frame, ships: usize, attribution: &str) {
     let space = at.x - 8 - BOLD_12.width(&count) - 12;
     let attribution = REGULAR_10.shorten(attribution, space);
     REGULAR_10.draw(frame, &attribution, at, Side::Right);
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn labels_above_and_below_stay_on_the_screen() {
+        let size = Size::new(200, 18);
+        for (x, left) in [(5, 0), (240, 140), (470, 280)] {
+            let places = label_places(Point::new(x, 300), size);
+            assert_eq!(places[2].top_left.x, left);
+            assert_eq!(places[3].top_left.x, left);
+        }
+    }
 }
