@@ -90,7 +90,7 @@ With networking off, the Pi can't fetch the time and its clock may be wrong afte
 | 2 | [AIS reception](steps/02-ais-reception.md) | 1 | Software working; antenna, reception and recording need the final location |
 | 3 | [Rust project and dev workflow](steps/03-rust-project.md) | 1 for deploying | Done on the PC; deploy not yet tried on the Pi |
 | 4 | [Testbed](steps/04-testbed.md) | 3 | Done on the PC; Pi checks open |
-| 5 | [Ship tracker](steps/05-ship-tracker.md) | 4; real data from 2 is helpful | Not started |
+| 5 | [Ship tracker](steps/05-ship-tracker.md) | 4; real data from 2 is helpful | Done with simulated data; check with a real recording |
 | 6 | [Screens](steps/06-screens.md) | 4, 5 | Not started |
 | 7 | [E-paper output](steps/07-epaper-output.md) | 1, 4 | Not started |
 | 8 | [Automatic app](steps/08-automatic-app.md) | 5, 6 (7 for the real panel) | Not started |

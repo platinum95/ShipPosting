@@ -1,0 +1,91 @@
+# Missing, late, extreme and broken data. The app should track the five ships
+# below and nothing else.
+
+seed = 3
+duration_min = 30
+
+# Never sends any details. Passes through the geofence in config.example.toml.
+[[ship]]
+mmsi = 235000021
+class = "A"
+route = [
+    { lat = 40.012, lon = -40.05, knots = 10 },
+    { lat = 40.012, lon = -39.95 },
+]
+
+# Its name arrives long after it does. Also passes through the geofence.
+[[ship]]
+mmsi = 235000022
+class = "B"
+name = "LATE NAME"
+callsign = "EXMP22"
+shiptype = 37 # pleasure craft
+size = { to_bow = 5, to_stern = 5, to_port = 2, to_starboard = 2 }
+details_after_min = 15
+route = [
+    { lat = 40.018, lon = -39.95, knots = 9 },
+    { lat = 40.018, lon = -40.05 },
+]
+
+# The longest text and largest size that AIS can carry.
+[[ship]]
+mmsi = 235000023
+class = "A"
+name = "WWWWWWWWWWWWWWWWWWWW"
+callsign = "WWWWWWW"
+shiptype = 89
+destination = "MMMMMMMMMMMMMMMMMMMM"
+size = { to_bow = 511, to_stern = 511, to_port = 63, to_starboard = 63 }
+route = [{ lat = 40.03, lon = -40.0 }]
+
+# A name but no size.
+[[ship]]
+mmsi = 235000024
+class = "A"
+name = "NO SIZE"
+shiptype = 52 # tug
+size = { to_bow = 0, to_stern = 0, to_port = 0, to_starboard = 0 }
+route = [{ lat = 40.03, lon = -40.01 }]
+
+# Knows its size, but not where its antenna is.
+[[ship]]
+mmsi = 235000025
+class = "A"
+name = "NO ANTENNA"
+size = { to_bow = 0, to_stern = 40, to_port = 0, to_starboard = 9 }
+route = [{ lat = 40.03, lon = -40.02 }]
+
+# Blank details must not erase the good ones.
+[[raw]]
+at_min = 20
+text = '{"type":5,"mmsi":235000023,"shipname":"","callsign":" ","shiptype":0,"to_bow":0,"to_stern":0,"to_port":0,"to_starboard":0}'
+
+# Malformed.
+[[raw]]
+at_min = 1
+text = '{"type":1,"mmsi":2350000'
+[[raw]]
+at_min = 2
+text = "not JSON at all"
+[[raw]]
+at_min = 3
+text = '{"type":1,"lat":40.015,"lon":-40.0,"speed":9}'
+[[raw]]
+at_min = 4
+text = '{"type":"one","mmsi":[]}'
+
+# Not ships, all inside the geofence: a base station (which sends the time), a
+# rescue aircraft, a navigation aid, and a navigation aid sending a ship's
+# message type.
+[[raw]]
+at_min = 5
+text = '{"type":4,"mmsi":2350001,"lat":40.015,"lon":-40.0,"timestamp":"2026-01-01T00:05:00Z"}'
+[[raw]]
+at_min = 6
+text = '{"type":9,"mmsi":111235001,"lat":40.015,"lon":-40.0,"speed":90}'
+[[raw]]
+at_min = 7
+text = '{"type":21,"mmsi":992351001,"lat":40.015,"lon":-40.0,"name":"MADE UP BUOY"}'
+[[raw]]
+at_min = 8
+text = '{"type":1,"mmsi":992351001,"lat":40.015,"lon":-40.0,"speed":9}'

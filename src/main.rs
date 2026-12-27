@@ -15,6 +15,7 @@ use shipposting::input::udp::UdpInput;
 use shipposting::input::{InputError, MessageInput, MessageSink};
 use shipposting::output::png::PngOutput;
 use shipposting::output::{self, DisplayOutput, OutputError};
+use shipposting::tracker::Tracker;
 
 /// Shows nearby ships on an e-paper display using AIS.
 #[derive(Parser)]
@@ -128,7 +129,8 @@ fn run(args: &Args) -> Result<(), String> {
         let _ = input_events.send(Event::InputEnded);
     });
     let min_gap = Duration::from_secs(args.refresh_gap);
-    thread::spawn(move || app::run(&events, &frame_sender, &clock, min_gap));
+    let tracker = Tracker::new(config.geofence);
+    thread::spawn(move || app::run(&events, &frame_sender, &clock, min_gap, tracker));
 
     match output::run(output.as_mut(), &frames, &event_sender, &clock) {
         Ok(()) | Err(OutputError::Closed) => Ok(()),

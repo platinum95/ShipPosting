@@ -8,12 +8,15 @@ use std::time::Duration;
 
 use shipposting::app::{self, Event};
 use shipposting::clock::Clock;
+use shipposting::config::Config;
 use shipposting::input::replay::ReplayInput;
 use shipposting::input::sim::{Scenario, SimInput};
 use shipposting::input::udp::UdpInput;
 use shipposting::input::{InputError, MessageInput, MessageSink};
+use shipposting::message;
 use shipposting::output;
 use shipposting::output::png::PngOutput;
+use shipposting::tracker::Tracker;
 
 /// An empty folder that is deleted afterwards.
 struct TempDir(PathBuf);
@@ -34,6 +37,29 @@ impl Drop for TempDir {
 
 fn scenario() -> Scenario {
     Scenario::parse(include_str!("../scenarios/passing-ship.toml")).unwrap()
+}
+
+/// A tracker with the example config's geofence.
+fn tracker() -> Tracker {
+    let config: Config = toml::from_str(include_str!("../config.example.toml")).unwrap();
+    Tracker::new(config.geofence)
+}
+
+/// Tracks a whole scenario, without waiting. Returns the tracker, the time of
+/// the last message, and the minute and ship of each geofence entry.
+fn track(scenario: &str) -> (Tracker, Duration, Vec<(u64, u32)>) {
+    let mut tracker = tracker();
+    let mut now = Duration::ZERO;
+    let mut entries = Vec::new();
+    for (time, text) in Scenario::parse(scenario).unwrap().messages() {
+        now = time;
+        if let Ok(Some(message)) = message::parse(&text)
+            && let Some(entry) = tracker.apply(message, now)
+        {
+            entries.push((now.as_secs() / 60, entry.mmsi));
+        }
+    }
+    (tracker, now, entries)
 }
 
 /// Runs an input until it ends, returning its messages and when they came.
@@ -76,7 +102,8 @@ fn simulation_reaches_the_pngs() {
             .unwrap();
         input_events.send(Event::InputEnded).unwrap();
     });
-    thread::spawn(move || app::run(&events, &frame_sender, &clock, Duration::from_secs(180)));
+    let gap = Duration::from_secs(180);
+    thread::spawn(move || app::run(&events, &frame_sender, &clock, gap, tracker()));
     output::run(&mut output, &frames, &event_sender, &clock).unwrap();
 
     let mut names: Vec<String> = std::fs::read_dir(output.dir())
@@ -138,4 +165,50 @@ fn udp_delivers_each_line() {
     drop(events);
     socket.send_to(b"three", address).unwrap();
     assert!(matches!(thread.join().unwrap(), Err(InputError::Stopped)));
+}
+
+#[test]
+fn passing_ship_enters_once() {
+    let (tracker, now, entries) = track(include_str!("../scenarios/passing-ship.toml"));
+    // 3.4 km at 12 knots.
+    assert_eq!(entries, [(9, 235_000_001)]);
+    let ship = tracker.ship(235_000_001, now).unwrap();
+    assert_eq!(ship.label(), "EXAMPLE TRADER");
+    assert_eq!((ship.length(), ship.beam()), (Some(150), Some(24)));
+    let yacht = tracker.ship(235_000_002, now).unwrap();
+    assert_eq!(yacht.label(), "MADE UP YACHT");
+    assert_eq!(yacht.report.callsign.as_deref(), Some("EXMP2"));
+}
+
+#[test]
+fn moored_ships_enter_only_when_moving() {
+    let (tracker, now, entries) = track(include_str!("../scenarios/moored-ships.toml"));
+    let ships: Vec<u32> = entries.iter().map(|(_, mmsi)| *mmsi).collect();
+    assert_eq!(ships, [235_000_012; 2], "{entries:?}");
+    // It stays for 20 minutes.
+    assert!(entries[1].0 - entries[0].0 >= 20, "{entries:?}");
+    assert_eq!(tracker.ships(now).len(), 2);
+}
+
+#[test]
+fn awkward_data_is_tracked_sensibly() {
+    let (tracker, now, entries) = track(include_str!("../scenarios/awkward-data.toml"));
+    let mut entered: Vec<u32> = entries.iter().map(|(_, mmsi)| *mmsi).collect();
+    entered.sort();
+    assert_eq!(entered, [235_000_021, 235_000_022], "{entries:?}");
+
+    let mut ships = tracker.ships(now);
+    ships.sort_by_key(|ship| ship.mmsi());
+    let labels: Vec<String> = ships.iter().map(|ship| ship.label()).collect();
+    let longest = "W".repeat(20);
+    assert_eq!(
+        labels,
+        ["235000021", "LATE NAME", &longest, "NO SIZE", "NO ANTENNA"]
+    );
+    assert_eq!(ships[2].length(), Some(1022));
+    assert_eq!(ships[3].length(), None);
+    assert_eq!((ships[4].length(), ships[4].antenna()), (Some(40), None));
+    // The simulation starts at midnight.
+    let utc = tracker.utc(now).unwrap().to_string();
+    assert!(utc.starts_with("2026-01-01T00:2"), "{utc}");
 }

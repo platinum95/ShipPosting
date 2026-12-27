@@ -1010,6 +1010,7 @@ dependencies = [
  "embedded-graphics",
  "env_logger",
  "epdsi",
+ "jiff",
  "linux-embedded-hal",
  "log",
  "minifb",

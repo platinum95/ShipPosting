@@ -28,6 +28,17 @@ pub struct Scenario {
     pub duration_min: f64,
     #[serde(rename = "ship")]
     pub ships: Vec<Ship>,
+    /// Messages to send exactly as written, for testing odd ones.
+    #[serde(default)]
+    pub raw: Vec<Raw>,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Raw {
+    pub at_min: f64,
+    /// Can be anything, not just JSON.
+    pub text: String,
 }
 
 #[derive(Debug, Clone, Deserialize)]
@@ -45,6 +56,9 @@ pub struct Ship {
     /// When it is first heard.
     #[serde(default)]
     pub start_min: f64,
+    /// How long after that it first sends its name and other details.
+    #[serde(default)]
+    pub details_after_min: f64,
     /// It is no longer heard after the last point. A ship with only one point
     /// stays there, moored.
     pub route: Vec<Waypoint>,
@@ -74,6 +88,10 @@ pub struct Waypoint {
     /// Speed from here to the next point. Not used on the last point.
     #[serde(default)]
     pub knots: f64,
+    /// How long it stays here, moored, before leaving. Not used on the last
+    /// point.
+    #[serde(default)]
+    pub wait_min: f64,
 }
 
 /// Where a ship is and what it is doing.
@@ -102,20 +120,30 @@ impl Scenario {
             ship.validate()
                 .map_err(|e| format!("ship {}: {e}", ship.mmsi))?;
         }
+        for (i, raw) in scenario.raw.iter().enumerate() {
+            check_minutes("at_min", raw.at_min).map_err(|e| format!("raw {}: {e}", i + 1))?;
+        }
         Ok(scenario)
     }
 
     /// Every message, with the time it is received, in order.
     pub fn messages(&self) -> Vec<(Duration, String)> {
-        let mut messages: Vec<(f64, Value)> = self
+        let end = self.duration_min * 60.0;
+        let mut messages: Vec<(f64, String)> = self
             .ships
             .iter()
-            .flat_map(|ship| ship.messages(self.seed, self.duration_min * 60.0))
+            .flat_map(|ship| ship.messages(self.seed, end))
+            .map(|(time, message)| (time, message.to_string()))
             .collect();
+        let raw = self.raw.iter().map(|raw| (raw.at_min * 60.0, &raw.text));
+        messages.extend(
+            raw.filter(|(time, _)| *time < end)
+                .map(|(time, text)| (time, text.clone())),
+        );
         messages.sort_by(|a, b| a.0.total_cmp(&b.0));
         messages
             .into_iter()
-            .map(|(time, message)| (Duration::from_secs_f64(time), message.to_string()))
+            .map(|(time, message)| (Duration::from_secs_f64(time), message))
             .collect()
     }
 }
@@ -125,9 +153,8 @@ impl Ship {
         if self.route.is_empty() {
             return Err("route needs at least 1 point".into());
         }
-        if !(self.start_min.is_finite() && self.start_min >= 0.0) {
-            return Err("start_min can't be negative".into());
-        }
+        check_minutes("start_min", self.start_min)?;
+        check_minutes("details_after_min", self.details_after_min)?;
         for (i, point) in self.route.iter().enumerate() {
             let n = i + 1;
             // Close to the poles, longitude is too squashed for our sums.
@@ -137,6 +164,8 @@ impl Ship {
             if n < self.route.len() && !(0.1..=102.2).contains(&point.knots) {
                 return Err(format!("route point {n} needs knots from 0.1 to 102.2"));
             }
+            check_minutes("wait_min", point.wait_min)
+                .map_err(|e| format!("route point {n}: {e}"))?;
         }
         Ok(())
     }
@@ -155,7 +184,8 @@ impl Ship {
             time += self.position_interval(motion.knots) * random.between(0.9, 1.1);
         }
 
-        let mut time = start + random.between(0.0, DETAILS_INTERVAL_S);
+        let first_details = start + self.details_after_min * 60.0;
+        let mut time = first_details + random.between(0.0, DETAILS_INTERVAL_S);
         while time < end && self.motion(time - start).is_some() {
             messages.extend(self.details(time).into_iter().map(|m| (time, m)));
             time += DETAILS_INTERVAL_S;
@@ -166,16 +196,23 @@ impl Ship {
     /// Where the ship is `elapsed` seconds after it starts, or `None` once it
     /// has finished its route.
     fn motion(&self, mut elapsed: f64) -> Option<Motion> {
-        if let [mooring] = self.route[..] {
-            return Some(Motion {
-                lat: mooring.lat,
-                lon: mooring.lon,
+        let moored_at = |point: Waypoint| {
+            Some(Motion {
+                lat: point.lat,
+                lon: point.lon,
                 knots: 0.0,
                 course: 0.0,
-            });
+            })
+        };
+        if let [mooring] = self.route[..] {
+            return moored_at(mooring);
         }
         for leg in self.route.windows(2) {
             let (from, to) = (leg[0], leg[1]);
+            if elapsed < from.wait_min * 60.0 {
+                return moored_at(from);
+            }
+            elapsed -= from.wait_min * 60.0;
             let squash = ((from.lat + to.lat) / 2.0).to_radians().cos();
             let north = (to.lat - from.lat) * METRES_PER_DEGREE;
             let east = (to.lon - from.lon) * METRES_PER_DEGREE * squash;
@@ -283,6 +320,15 @@ impl Ship {
             unreachable!("it is an object")
         };
         message
+    }
+}
+
+fn check_minutes(name: &str, value: f64) -> Result<(), String> {
+    // Written so that NaN fails too.
+    if (0.0..=100_000.0).contains(&value) {
+        Ok(())
+    } else {
+        Err(format!("{name} must be between 0 and 100000"))
     }
 }
 
@@ -413,6 +459,45 @@ mod tests {
     }
 
     #[test]
+    fn waits_before_leaving_and_sends_details_late() {
+        let scenario = r#"
+            duration_min = 60
+            [[ship]]
+            mmsi = 1
+            class = "A"
+            name = "LATE"
+            details_after_min = 20
+            route = [
+                { lat = 40, lon = -40, knots = 6, wait_min = 30 },
+                { lat = 40.1, lon = -40 },
+            ]
+            [[raw]]
+            at_min = 10
+            text = "not JSON"
+            [[raw]]
+            at_min = 61
+            text = "after the end"
+        "#;
+        let messages = Scenario::parse(scenario).unwrap().messages();
+        let minutes = |time: Duration| time.as_secs_f64() / 60.0;
+        let mut raw = 0;
+        for (time, text) in messages {
+            let Ok(message) = serde_json::from_str::<Value>(&text) else {
+                assert_eq!((minutes(time), text.as_str()), (10.0, "not JSON"));
+                raw += 1;
+                continue;
+            };
+            if message["type"] == 5 {
+                assert!(minutes(time) >= 20.0);
+            } else {
+                let moving = message["speed"].as_f64().unwrap() > 0.0;
+                assert_eq!(moving, minutes(time) >= 30.0);
+            }
+        }
+        assert_eq!(raw, 1);
+    }
+
+    #[test]
     fn rejects_bad_scenarios() {
         let ship = "duration_min = 1\n[[ship]]\nmmsi = 1\nclass = \"A\"\n";
         let error = |route: &str| Scenario::parse(&format!("{ship}route = {route}")).unwrap_err();
@@ -420,5 +505,9 @@ mod tests {
         let stopped = "[{ lat = 1, lon = 1 }, { lat = 2, lon = 1 }]";
         assert!(error(stopped).contains("route point 1 needs knots"));
         assert!(error("[{ lat = 99, lon = 1 }]").contains("out of range"));
+        let wait = "[{ lat = 1, lon = 1, knots = 1, wait_min = -1 }, { lat = 2, lon = 1 }]";
+        assert!(error(wait).contains("route point 1: wait_min"));
+        let raw = "[{ lat = 1, lon = 1 }]\n[[raw]]\nat_min = nan\ntext = \"\"";
+        assert!(error(raw).contains("raw 1: at_min"));
     }
 }

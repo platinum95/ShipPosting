@@ -1,0 +1,31 @@
+# Ships that stop in the geofence in config.example.toml. Only the ferry should
+# enter it: once when it arrives, and again when it leaves.
+
+seed = 2
+duration_min = 60
+
+# Never moves.
+[[ship]]
+mmsi = 235000011
+class = "A"
+name = "ALWAYS MOORED"
+callsign = "EXMP11"
+shiptype = 80 # tanker
+destination = "NOWHERE"
+size = { to_bow = 80, to_stern = 20, to_port = 8, to_starboard = 8 }
+route = [{ lat = 40.012, lon = -40.01 }]
+
+# Arrives, stays for 20 minutes, and goes back.
+[[ship]]
+mmsi = 235000012
+class = "A"
+name = "PRETEND FERRY"
+callsign = "EXMP12"
+shiptype = 60 # passenger
+destination = "THERE AND BACK"
+size = { to_bow = 20, to_stern = 70, to_port = 9, to_starboard = 9 }
+route = [
+    { lat = 40.015, lon = -40.04, knots = 14 },
+    { lat = 40.015, lon = -40.00, knots = 14, wait_min = 20 },
+    { lat = 40.015, lon = -40.04 },
+]

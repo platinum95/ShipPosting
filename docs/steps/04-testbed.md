@@ -39,7 +39,8 @@ supported, so that probably means building from source or using Docker. **Verify
 ### Simulator scenarios
 
 TOML files in `scenarios/`, using a made-up location so they can be committed. Each ship has an MMSI, optional
-details, a route of waypoints with speeds, a start time, and Class A or B. Randomness uses a fixed seed.
+details, a route of waypoints with speeds and stops, a start time, and Class A or B. `[[raw]]` entries send any text as
+it is. Randomness uses a fixed seed.
 Messages follow roughly real timing: frequent positions, with details only every few minutes.
 
 Starting set:
@@ -48,7 +49,8 @@ Starting set:
 |---|---|
 | `passing-ship` | Geofence entry and exit |
 | `busy-port` | 40+ ships: full table, crowded map labels, moored ships |
-| `awkward-data` | No name, no size, longest names, details arriving late, malformed messages |
+| `awkward-data` | No name, no size, longest names, details arriving late, malformed messages, things that aren't ships |
+| `moored-ships` | A ship moored in the geofence, and a ferry that arrives, stops and leaves |
 | `silence` | Signal stops, then returns |
 | `two-at-once` | A second entry while the first is showing |
 
@@ -102,7 +104,7 @@ Close the window or press Escape to quit. `cargo run -- --help` lists the rest.
 2. Build `png`, then `window`, showing a test pattern.
 3. Build `replay` and `udp`.
 4. Build `sim` with `passing-ship`, then add the other scenarios as later steps need them.
-5. Add a temporary text screen listing messages received, to prove the whole path works.
+5. Add a temporary text screen listing messages received, to prove the whole path works. (Replaced in step 5.)
 
 ## Done when
 
@@ -115,8 +117,8 @@ Close the window or press Escape to quit. `cargo run -- --help` lists the rest.
 
 - Inputs `udp`, `replay` and `sim`, and outputs `png` and `window`, all work on the PC. UDP was tested with messages
   sent from the PC itself, not from the Pi or a real radio.
-- Only the `passing-ship` scenario exists. Add the others with the steps that need them; `silence` and `awkward-data`
-  need new scenario settings.
+- The `passing-ship`, `awkward-data` and `moored-ships` scenarios exist. Add the others with the steps that need them;
+  `silence` needs a new scenario setting.
 - The tests also pass as a Pi build under emulation, but nothing has run on the Pi yet.
-- `src/app.rs` is the temporary message list. Steps 5, 6 and 8 replace it, keeping its one-frame-at-a-time logic.
+- `src/app.rs` is temporary: a message list at first, and a ship list since step 5. Steps 6 and 8 replace it, keeping its one-frame-at-a-time logic.
 - The `--refresh-gap` option is temporary too, until step 8 adds refresh settings.
