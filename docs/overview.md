@@ -88,7 +88,7 @@ With networking off, the Pi can't fetch the time and its clock may be wrong afte
 |---|---|---|---|
 | 1 | [Pi setup](steps/01-pi-setup.md) | Pi | Not started |
 | 2 | [AIS reception](steps/02-ais-reception.md) | 1 | Not started |
-| 3 | [Rust project and dev workflow](steps/03-rust-project.md) | 1 for deploying | Not started |
+| 3 | [Rust project and dev workflow](steps/03-rust-project.md) | 1 for deploying | Done on the PC; deploy not yet tried on the Pi |
 | 4 | [Testbed](steps/04-testbed.md) | 3 | Not started |
 | 5 | [Ship tracker](steps/05-ship-tracker.md) | 4; real data from 2 is helpful | Not started |
 | 6 | [Screens](steps/06-screens.md) | 4, 5 | Not started |

@@ -1,0 +1,4 @@
+[target.aarch64-unknown-linux-musl]
+linker = "rust-lld"
+# Lets `cargo run` and `cargo test` run Pi builds on the PC.
+runner = "qemu-aarch64"

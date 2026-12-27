@@ -1,0 +1,20 @@
+[package]
+name = "shipposting"
+version = "0.1.0"
+edition = "2024"
+description = "Shows nearby ships on an e-paper display using AIS"
+repository = "https://github.com/platinum95/ShipPosting"
+publish = false
+
+[features]
+# The real e-paper panel. Pi only.
+epaper = ["dep:epdsi", "dep:linux-embedded-hal"]
+
+[dependencies]
+clap = { version = "4", features = ["derive"] }
+env_logger = { version = "0.11", default-features = false, features = ["auto-color", "humantime"] }
+epdsi = { version = "0.10.7", optional = true }
+linux-embedded-hal = { version = "0.5", optional = true, default-features = false, features = ["gpio_cdev", "spi"] }
+log = "0.4"
+serde = { version = "1", features = ["derive"] }
+toml = "1"

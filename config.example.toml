@@ -1,0 +1,21 @@
+# Copy to config.toml and edit. config.toml is gitignored because it reveals
+# where you live. The positions here are made up, in the middle of the Atlantic.
+
+# Where AIS-catcher sends its JSON. Use "0.0.0.0:10110" to accept it from
+# another machine on the network.
+udp_listen = "127.0.0.1:10110"
+
+# Position of the display, in decimal degrees.
+[home]
+lat = 40.0
+lon = -40.0
+
+# Ships entering this area trigger the geofence screen. At least 3 corners, in
+# order around the edge.
+[geofence]
+points = [
+    { lat = 40.01, lon = -40.02 },
+    { lat = 40.01, lon = -39.98 },
+    { lat = 40.02, lon = -39.98 },
+    { lat = 40.02, lon = -40.02 },
+]

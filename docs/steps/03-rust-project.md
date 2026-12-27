@@ -22,21 +22,37 @@ config.example.toml
 
 Core modules must not depend on anything in `input/` or `output/` beyond the traits. Step 4 defines those.
 
-Starting crates: `serde`, `serde_json`, `toml`, `embedded-graphics`, `u8g2-fonts` and `png`.
+In use: `clap`, `env_logger`, `log`, `serde`, `toml`. To add when first needed: `serde_json`, `embedded-graphics`,
+`u8g2-fonts`, `png`.
 
 Two Cargo features keep each machine's build free of what it can't use:
 
 | Feature | Adds | Built for |
 |---|---|---|
 | `epaper` | `epdsi`, `linux-embedded-hal` | Pi |
-| `window` | `minifb` | PC |
+| `window` (add in step 4) | `minifb` | PC |
 
 ## Cross-compiling
 
 Don't compile on the Pi: it has only 512 MB of RAM. The PC runs Manjaro, whose glibc may be newer than
-the Pi's, so a normally linked binary could fail to start there. Preferred: a static build for
-`aarch64-unknown-linux-musl` using [`cross`](https://github.com/cross-rs/cross), which uses Docker.
-Docker is installed on the PC; `cross` and the ARM target are not. **Verify** this works with the hardware crates.
+the Pi's, so we build a static binary for `aarch64-unknown-linux-musl` instead.
+
+Rust's bundled linker (`rust-lld`) handles this by itself, including the `epaper` crates, so Docker and `cross` aren't
+needed. This works while every dependency is pure Rust; a crate that compiles C code would need a C cross-compiler.
+
+`.cargo/config.toml` sets the linker, and uses `qemu-aarch64` to run Pi builds on the PC.
+
+## Commands
+
+| Command | Does |
+|---|---|
+| `cargo test` | Tests on the PC |
+| `cargo test --target aarch64-unknown-linux-musl --target-dir target/pi` | Same tests as a Pi build, emulated |
+| `cargo clippy --all-targets -- -D warnings` | Lint |
+| `cargo run -- --config config.example.toml` | Run on the PC |
+| `SHIPPOSTING_PI=user@host scripts/deploy.sh` | Build, copy to `~/shipposting/` on the Pi, restart the service if installed |
+
+Set `RUST_LOG=debug` for more logging.
 
 ## Tasks
 
@@ -48,10 +64,13 @@ Docker is installed on the PC; `cross` and the ARM target are not. **Verify** th
 
 ## Done when
 
-- [ ] `cargo test` and `cargo clippy` pass on the PC.
+- [x] `cargo test` and `cargo clippy` pass on the PC.
 - [ ] The deploy script puts a working binary on the Pi.
-- [ ] A bad config gives a clear error.
+- [x] A bad config gives a clear error.
 
 ## Results
 
-_None yet._
+- The static Pi build works and passes the tests under `qemu-aarch64`. The binary is about 1.6 MB.
+- The deploy script was tested only with a stand-in for `ssh`, not on the Pi. **Verify** there, including that the
+  Pi's user can run `sudo systemctl` without a password once the service exists (step 9).
+- The config has the home position, geofence and UDP address so far. Later steps add their own settings.
