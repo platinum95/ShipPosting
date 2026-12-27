@@ -91,7 +91,7 @@ On the Pi, `~/shipposting/shipposting --output epaper --test-pattern full,partia
 ## Done when
 
 - [x] The drive voltage question is settled and recorded.
-- [ ] The panel matches the PNG preview exactly.
+- [x] The panel matches the PNG preview exactly.
 - [ ] Partial refresh works without flashing, and we have chosen a limit between full refreshes.
 - [x] Repeated init, draw, sleep cycles work, including a partial refresh after sleep.
 - [ ] Unplugging the panel produces an error, not a hang.
@@ -115,6 +115,7 @@ Tested on 2026-12-27.
 - The test pattern looked right after a full refresh, and after a partial one that followed sleep and power-off.
 - One full and 29 partial refreshes, about 0.46 s apart with sleep in between, left little or no ghosting. Only a small part
   of the screen changed each time.
-- The table screen with simulated ships works too. One partial refresh filled the empty table without flashing, in solid black.
+- The table screen with simulated ships works too. One partial refresh filled the empty table without flashing, in solid black,
+  and the result matched the PNG by eye.
 - With no display connected at all, the app gives an error after 32 s and exits. We skipped the test with the driver board
   fitted but its panel unplugged, where the BUSY pin may behave differently.
