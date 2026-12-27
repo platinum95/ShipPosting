@@ -41,7 +41,8 @@ looked fine, but the long-term effect is unknown. The panel is rated for 1,000,0
 Waveshare also recommends at least one refresh every 24 hours, and putting the panel to sleep in between. After sleep it must
 be initialised again before drawing.
 
-**To do:** the code still uses 180 s, for its warning and as the default for `--refresh-gap`.
+The app warns below 5 s. `--refresh-gap` still defaults to 180 s, because until step 8 the app redraws after almost every
+message.
 
 ## Driver
 
@@ -77,7 +78,7 @@ behind the same trait, so nothing else changes.
 - Ctrl+C, or stopping the service, waits for the current refresh to finish.
 - BUSY stuck for 30 s, or never active, is an error.
 - **Never unplug the panel while it is powered.** The specification forbids it. Shut the Pi down and remove its power first.
-- The app only warns about refreshes less than 180 s apart, and doesn't know about any before it started. Restarting it
+- The app only warns about refreshes less than 5 s apart, and doesn't know about any before it started. Restarting it
   often therefore refreshes too often.
 
 ## Test pattern

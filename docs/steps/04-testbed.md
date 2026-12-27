@@ -93,7 +93,7 @@ Emulated refreshes speed up too, so above about 60x they are too quick to see.
 |---|---|
 | `cargo run -- --config config.example.toml --input sim --output window --speed 60` | Simulated ships in the emulator |
 | `cargo run -- --config config.example.toml --input replay --recording FILE --output window` | A recording in the emulator |
-| `cargo run -- --config config.example.toml --input udp --output window --refresh-gap 10` | Live messages, updating more often than the real panel should |
+| `cargo run -- --config config.example.toml --input udp --output window --refresh-gap 10` | Live messages, updating more often than the default |
 | `cargo run -- --config config.example.toml --input sim --output png --speed 1000` | Save PNGs quickly |
 
 Close the window or press Escape to quit. `cargo run -- --help` lists the rest.

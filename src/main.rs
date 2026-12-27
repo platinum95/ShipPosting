@@ -70,7 +70,8 @@ struct Args {
     #[arg(long, default_value_t = 1.0, value_parser = parse_speed)]
     speed: f64,
 
-    /// Seconds between refreshes. Below 180 is too often for the real panel
+    /// Seconds between refreshes. Below 5 is too often for the real panel, and
+    /// a long run of short gaps wears it out
     #[arg(long, value_name = "SECONDS", default_value_t = 180)]
     refresh_gap: u64,
 

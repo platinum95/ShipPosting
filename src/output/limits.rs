@@ -1,11 +1,12 @@
-//! Notices when the app refreshes in a way that Waveshare advises against.
+//! Notices when the app refreshes in a way that could harm the panel.
 
 use std::time::Duration;
 
 use super::RefreshMode;
 
-/// Waveshare's recommended minimum time between refreshes.
-pub const MIN_GAP: Duration = Duration::from_secs(180);
+/// Our minimum time between refreshes. Waveshare recommends 180 s; see
+/// docs/steps/07-epaper-output.md.
+pub const MIN_GAP: Duration = Duration::from_secs(5);
 /// Partial refreshes allowed before a full or fast one is needed.
 pub const MAX_PARTIALS: u32 = 5;
 
@@ -67,7 +68,7 @@ mod tests {
         .into_iter()
         .enumerate()
         {
-            let now = secs(i as u64 * 180);
+            let now = secs(i as u64 * 5);
             assert!(limits.check(mode, now).is_empty(), "refresh {i}");
             limits.finished(mode, now);
         }
@@ -78,7 +79,7 @@ mod tests {
         let mut limits = RefreshLimits::default();
         assert!(limits.check(Partial, secs(0))[0].contains("first refresh"));
         limits.finished(Full, secs(4));
-        assert!(limits.check(Full, secs(100))[0].contains("only 96 s"));
+        assert!(limits.check(Full, secs(7))[0].contains("only 3 s"));
         for _ in 0..5 {
             limits.finished(Partial, secs(4));
         }
