@@ -56,7 +56,7 @@ Nothing in it reads a clock, which makes replay and tests deterministic.
 - `src/message.rs` parses the JSON and `src/tracker.rs` is the tracker and geofence. Every rule above has a test, and
   the tests also pass as a Pi build under emulation. Nothing has run on the Pi.
 - **Only tested with simulated data.** There is no recording yet, because reception needs the final location.
-- `src/app.rs` shows a plain list of ships until step 6, and logs geofence entries. It redraws only when a message
+- `src/app.rs` logs geofence entries. It redraws only when a message
   arrives, so ages stand still if the signal stops. Step 8 fixes that.
 - AIS-catcher's documentation and source confirm that it leaves out unknown values, except that it sends 0 for unknown
   ship type and size. The parser drops both, plus anything out of range, and keeps the rest of the message.

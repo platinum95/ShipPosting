@@ -6,8 +6,9 @@ use std::sync::mpsc::{self, Receiver};
 use std::thread;
 use std::time::Duration;
 
-use shipposting::app::{self, Event};
+use shipposting::app::{self, Event, View};
 use shipposting::clock::Clock;
+use shipposting::coast::CoastMap;
 use shipposting::config::Config;
 use shipposting::input::replay::ReplayInput;
 use shipposting::input::sim::{Scenario, SimInput};
@@ -16,6 +17,7 @@ use shipposting::input::{InputError, MessageInput, MessageSink};
 use shipposting::message;
 use shipposting::output;
 use shipposting::output::png::PngOutput;
+use shipposting::render::{MapSettings, Screen};
 use shipposting::tracker::Tracker;
 
 /// An empty folder that is deleted afterwards.
@@ -39,10 +41,13 @@ fn scenario() -> Scenario {
     Scenario::parse(include_str!("../scenarios/passing-ship.toml")).unwrap()
 }
 
+fn config() -> Config {
+    toml::from_str(include_str!("../config.example.toml")).unwrap()
+}
+
 /// A tracker with the example config's geofence.
 fn tracker() -> Tracker {
-    let config: Config = toml::from_str(include_str!("../config.example.toml")).unwrap();
-    Tracker::new(config.geofence)
+    Tracker::new(config().geofence)
 }
 
 /// Tracks a whole scenario, without waiting. Returns the tracker, the time of
@@ -103,7 +108,15 @@ fn simulation_reaches_the_pngs() {
         input_events.send(Event::InputEnded).unwrap();
     });
     let gap = Duration::from_secs(180);
-    thread::spawn(move || app::run(&events, &frame_sender, &clock, gap, tracker()));
+    let view = View {
+        screen: Screen::Table,
+        map: MapSettings {
+            coast: CoastMap::blank(config().home),
+            home: config().home,
+            geofence: config().geofence,
+        },
+    };
+    thread::spawn(move || app::run(&events, &frame_sender, &clock, gap, tracker(), &view));
     output::run(&mut output, &frames, &event_sender, &clock).unwrap();
 
     let mut names: Vec<String> = std::fs::read_dir(output.dir())

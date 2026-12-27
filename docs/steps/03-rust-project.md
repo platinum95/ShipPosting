@@ -8,8 +8,9 @@ One package with a library and a thin binary:
 
 ```text
 src/main.rs        arguments, config, starting threads
-src/app.rs         connects input to output; a temporary message list for now
+src/app.rs         connects input to output
 src/config.rs      typed config and validation
+src/coast.rs       map file for the map screen
 src/clock.rs       real or sped-up time
 src/frame.rs       the black and white image every output shows
 src/input/         input trait; udp, replay and sim modules
@@ -24,7 +25,7 @@ config.example.toml
 
 Core modules must not depend on anything in `input/` or `output/` beyond their shared types. See step 4.
 
-In use: `clap`, `embedded-graphics`, `env_logger`, `log`, `png`, `serde`, `serde_json`, `toml`. To add in step 6:
+In use: `clap`, `embedded-graphics`, `env_logger`, `log`, `png`, `serde`, `serde_json`, `toml`,
 `u8g2-fonts`.
 
 Two Cargo features keep each machine's build free of what it can't use:

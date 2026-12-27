@@ -15,6 +15,9 @@ pub struct Config {
     /// Position of the display.
     pub home: Position,
     pub geofence: Geofence,
+    /// Map file from `scripts/make-map.py`. In the config file it is relative
+    /// to the config file's folder. Without one, the map has no coastline.
+    pub map: Option<PathBuf>,
 }
 
 /// A position in decimal degrees.
@@ -43,7 +46,11 @@ impl Config {
             problem,
         };
         let text = std::fs::read_to_string(path).map_err(|e| wrap(Problem::Read(e)))?;
-        Self::parse(&text).map_err(wrap)
+        let mut config = Self::parse(&text).map_err(wrap)?;
+        if let (Some(map), Some(folder)) = (&mut config.map, path.parent()) {
+            *map = folder.join(&map);
+        }
+        Ok(config)
     }
 
     fn parse(text: &str) -> Result<Self, Problem> {
@@ -170,6 +177,14 @@ mod tests {
         let config = Config::parse(EXAMPLE).unwrap();
         assert_eq!(config.udp_listen, default_udp_listen());
         assert_eq!(config.geofence.points.len(), 4);
+        assert!(config.map.is_some());
+    }
+
+    #[test]
+    fn map_is_relative_to_the_config() {
+        let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+        let config = Config::load(&root.join("config.example.toml")).unwrap();
+        assert_eq!(config.map, Some(root.join("scenarios/made-up-coast.json")));
     }
 
     #[test]

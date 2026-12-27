@@ -53,6 +53,10 @@ pub struct Ship {
     /// Class A only.
     pub destination: Option<String>,
     pub size: Option<ShipSize>,
+    /// Which way it points while moored. Class A only: like most real Class B
+    /// ships, ours never send a heading.
+    #[serde(default)]
+    pub moored_heading: u16,
     /// When it is first heard.
     #[serde(default)]
     pub start_min: f64,
@@ -263,8 +267,14 @@ impl Ship {
         message.insert("speed".into(), json!(round(knots, 1)));
         // 360 means "not available".
         message.insert("course".into(), json!(round(motion.course, 1) % 360.0));
-        let heading = motion.course.round() as u16 % 360;
-        message.insert("heading".into(), json!(heading));
+        if self.class == Class::A {
+            let heading = if moving {
+                motion.course.round() as u16
+            } else {
+                self.moored_heading
+            };
+            message.insert("heading".into(), json!(heading % 360));
+        }
         message.into()
     }
 

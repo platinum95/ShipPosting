@@ -4,3 +4,11 @@
 # These reveal the home location
 /config.toml
 /recordings/
+/map.json
+/map-data/
+
+# OS images and a copy of the Pi's old files
+/*.img.xz
+/*.img.xz.part
+/*.img.xz.sha256
+/pi-backup/

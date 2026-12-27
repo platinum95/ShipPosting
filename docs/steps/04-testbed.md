@@ -117,8 +117,8 @@ Close the window or press Escape to quit. `cargo run -- --help` lists the rest.
 
 - Inputs `udp`, `replay` and `sim`, and outputs `png` and `window`, all work on the PC. UDP was tested with messages
   sent from the PC itself, not from the Pi or a real radio.
-- The `passing-ship`, `awkward-data` and `moored-ships` scenarios exist. Add the others with the steps that need them;
+- The `passing-ship`, `awkward-data`, `moored-ships` and `busy-port` scenarios exist. Add the others with the steps that need them;
   `silence` needs a new scenario setting.
 - The tests also pass as a Pi build under emulation, but nothing has run on the Pi yet.
-- `src/app.rs` is temporary: a message list at first, and a ship list since step 5. Steps 6 and 8 replace it, keeping its one-frame-at-a-time logic.
+- `src/app.rs` shows the screen picked with `--screen`. Step 8 replaces that choice, keeping its one-frame-at-a-time logic.
 - The `--refresh-gap` option is temporary too, until step 8 adds refresh settings.

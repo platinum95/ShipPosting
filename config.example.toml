@@ -5,6 +5,10 @@
 # another machine on the network.
 udp_listen = "127.0.0.1:10110"
 
+# Coastline for the map screen. This one is made up. Make a real one with
+# scripts/make-map.py, and set this to "map.json", which is gitignored too.
+map = "scenarios/made-up-coast.json"
+
 # Position of the display, in decimal degrees.
 [home]
 lat = 40.0

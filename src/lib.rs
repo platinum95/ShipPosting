@@ -2,9 +2,11 @@
 
 pub mod app;
 pub mod clock;
+pub mod coast;
 pub mod config;
 pub mod frame;
 pub mod input;
 pub mod message;
 pub mod output;
+pub mod render;
 pub mod tracker;

@@ -6,8 +6,9 @@ use std::time::Duration;
 
 use clap::{Parser, ValueEnum};
 use log::{error, info};
-use shipposting::app::{self, Event};
+use shipposting::app::{self, Event, View};
 use shipposting::clock::Clock;
+use shipposting::coast::CoastMap;
 use shipposting::config::Config;
 use shipposting::input::replay::ReplayInput;
 use shipposting::input::sim::{Scenario, SimInput};
@@ -15,6 +16,7 @@ use shipposting::input::udp::UdpInput;
 use shipposting::input::{InputError, MessageInput, MessageSink};
 use shipposting::output::png::PngOutput;
 use shipposting::output::{self, DisplayOutput, OutputError};
+use shipposting::render::{MapSettings, Screen};
 use shipposting::tracker::Tracker;
 
 /// Shows nearby ships on an e-paper display using AIS.
@@ -44,6 +46,10 @@ struct Args {
     /// Where to show the screen
     #[arg(long, value_enum)]
     output: Output,
+
+    /// Which screen to show
+    #[arg(long, value_enum, default_value_t = ScreenArg::Table)]
+    screen: ScreenArg,
 
     /// Folder for --output png. Each run gets its own subfolder
     #[arg(long, value_name = "FOLDER", default_value = "out")]
@@ -87,6 +93,26 @@ enum Output {
     Window,
 }
 
+#[derive(Clone, Copy, ValueEnum)]
+enum ScreenArg {
+    /// The latest ship to enter the geofence
+    Geofence,
+    /// The 20 ships heard most recently
+    Table,
+    /// Ships in the last 5 minutes
+    Map,
+}
+
+impl From<ScreenArg> for Screen {
+    fn from(screen: ScreenArg) -> Self {
+        match screen {
+            ScreenArg::Geofence => Self::Geofence,
+            ScreenArg::Table => Self::Table,
+            ScreenArg::Map => Self::Map,
+        }
+    }
+}
+
 fn parse_speed(text: &str) -> Result<f64, String> {
     match text.parse() {
         Ok(speed) if (0.1..=1000.0).contains(&speed) => Ok(speed),
@@ -111,6 +137,10 @@ fn run(args: &Args) -> Result<(), String> {
     if args.input == Input::Udp && args.speed != 1.0 {
         return Err("--speed only works with --input replay or sim".into());
     }
+    let coast = match &config.map {
+        Some(path) => CoastMap::load(path)?,
+        None => CoastMap::blank(config.home),
+    };
     let input = open_input(args, &config)?;
     let clock = Clock::new(args.speed);
     let mut output = open_output(args, clock)?;
@@ -129,8 +159,16 @@ fn run(args: &Args) -> Result<(), String> {
         let _ = input_events.send(Event::InputEnded);
     });
     let min_gap = Duration::from_secs(args.refresh_gap);
+    let view = View {
+        screen: args.screen.into(),
+        map: MapSettings {
+            coast,
+            home: config.home,
+            geofence: config.geofence.clone(),
+        },
+    };
     let tracker = Tracker::new(config.geofence);
-    thread::spawn(move || app::run(&events, &frame_sender, &clock, min_gap, tracker));
+    thread::spawn(move || app::run(&events, &frame_sender, &clock, min_gap, tracker, &view));
 
     match output::run(output.as_mut(), &frames, &event_sender, &clock) {
         Ok(()) | Err(OutputError::Closed) => Ok(()),

@@ -1,0 +1,583 @@
+# A busy port on scenarios/made-up-coast.json: more ships than fit in the table,
+# a crowded quay, ships crossing the bay, and some that are no longer heard.
+# All names are made up.
+
+seed = 4
+duration_min = 40
+
+[[ship]]
+mmsi = 235000101
+class = "A"
+name = "QUAY MASTER"
+callsign = "EXMP101"
+shiptype = 52
+destination = "MADE UP PORT"
+size = { to_bow = 9, to_stern = 21, to_port = 4, to_starboard = 7 }
+moored_heading = 180
+route = [{ lat = 40.0035, lon = -39.9838 }]
+
+[[ship]]
+mmsi = 235000102
+class = "A"
+name = "TOWLINE TESS"
+callsign = "EXMP102"
+shiptype = 52
+destination = "MADE UP PORT"
+size = { to_bow = 12, to_stern = 16, to_port = 3, to_starboard = 7 }
+moored_heading = 180
+route = [{ lat = 40.0015, lon = -39.9838 }]
+
+[[ship]]
+mmsi = 235000103
+class = "A"
+name = "PUSHY"
+callsign = "EXMP103"
+shiptype = 52
+destination = "MADE UP PORT"
+size = { to_bow = 5, to_stern = 20, to_port = 4, to_starboard = 5 }
+route = [{ lat = 39.9995, lon = -39.9838 }]
+
+[[ship]]
+mmsi = 235000104
+class = "A"
+name = "GRAIN OF SALT"
+callsign = "EXMP104"
+shiptype = 70
+destination = "MADE UP PORT"
+size = { to_bow = 111, to_stern = 29, to_port = 11, to_starboard = 10 }
+route = [{ lat = 39.9975, lon = -39.9795 }]
+
+[[ship]]
+mmsi = 235000105
+class = "A"
+name = "CONTAINER THEORY"
+callsign = "EXMP105"
+shiptype = 71
+destination = "MADE UP PORT"
+size = { to_bow = 144, to_stern = 66, to_port = 11, to_starboard = 19 }
+route = [{ lat = 40.0025, lon = -39.9795 }]
+
+[[ship]]
+mmsi = 235000106
+class = "A"
+name = "BULK BUILD"
+callsign = "EXMP106"
+shiptype = 70
+destination = "MADE UP PORT"
+size = { to_bow = 95, to_stern = 85, to_port = 11, to_starboard = 17 }
+route = [{ lat = 39.9955, lon = -39.9705 }]
+
+[[ship]]
+mmsi = 235000107
+class = "A"
+name = "VISCOUS CYCLE"
+callsign = "EXMP107"
+shiptype = 80
+destination = "MADE UP PORT"
+size = { to_bow = 33, to_stern = 87, to_port = 6, to_starboard = 12 }
+moored_heading = 180
+route = [{ lat = 39.9985, lon = -39.9705 }]
+
+[[ship]]
+mmsi = 235000108
+class = "A"
+name = "CRUDE HUMOUR"
+callsign = "EXMP108"
+shiptype = 84
+destination = "MADE UP PORT"
+size = { to_bow = 72, to_stern = 168, to_port = 23, to_starboard = 17 }
+route = [{ lat = 40.0015, lon = -39.9665 }]
+
+[[ship]]
+mmsi = 235000109
+class = "A"
+name = "OIL BE BACK"
+callsign = "EXMP109"
+shiptype = 81
+destination = "MADE UP PORT"
+size = { to_bow = 124, to_stern = 46, to_port = 14, to_starboard = 12 }
+moored_heading = 180
+route = [{ lat = 39.9955, lon = -39.9665 }]
+
+[[ship]]
+mmsi = 235000110
+class = "A"
+name = "DOCKTOR"
+callsign = "EXMP110"
+shiptype = 58
+destination = "MADE UP PORT"
+size = { to_bow = 14, to_stern = 6, to_port = 2, to_starboard = 4 }
+moored_heading = 90
+route = [{ lat = 40.0043, lon = -39.9905 }]
+
+[[ship]]
+mmsi = 235000111
+class = "A"
+name = "PILOT LIGHT"
+callsign = "EXMP111"
+shiptype = 50
+destination = "MADE UP PORT"
+size = { to_bow = 6, to_stern = 10, to_port = 2, to_starboard = 3 }
+moored_heading = 90
+route = [{ lat = 40.006, lon = -39.993 }]
+
+[[ship]]
+mmsi = 235000112
+class = "A"
+name = "MUD LARK"
+callsign = "EXMP112"
+shiptype = 33
+destination = "MADE UP PORT"
+size = { to_bow = 53, to_stern = 27, to_port = 9, to_starboard = 7 }
+moored_heading = 270
+route = [{ lat = 40.0062, lon = -39.974 }]
+
+[[ship]]
+mmsi = 235000113
+class = "A"
+name = "HOLD THE LINE"
+callsign = "EXMP113"
+shiptype = 70
+destination = "FOR ORDERS"
+size = { to_bow = 146, to_stern = 44, to_port = 9, to_starboard = 20 }
+moored_heading = 235
+route = [{ lat = 40.066, lon = -39.975 }]
+
+[[ship]]
+mmsi = 235000114
+class = "A"
+name = "WAITING GAME"
+callsign = "EXMP114"
+shiptype = 80
+destination = "FOR ORDERS"
+size = { to_bow = 132, to_stern = 98, to_port = 18, to_starboard = 17 }
+moored_heading = 235
+route = [{ lat = 40.072, lon = -39.985 }]
+
+[[ship]]
+mmsi = 235000115
+class = "A"
+name = "ANCHOR MANAGEMENT"
+callsign = "EXMP115"
+shiptype = 79
+destination = "FOR ORDERS"
+size = { to_bow = 81, to_stern = 79, to_port = 9, to_starboard = 16 }
+moored_heading = 235
+route = [{ lat = 40.06, lon = -39.985 }]
+
+[[ship]]
+mmsi = 235000116
+class = "A"
+name = "NO RUSH"
+callsign = "EXMP116"
+shiptype = 89
+destination = "FOR ORDERS"
+size = { to_bow = 120, to_stern = 130, to_port = 12, to_starboard = 26 }
+moored_heading = 235
+route = [{ lat = 40.078, lon = -39.97 }]
+
+[[ship]]
+mmsi = 235000117
+class = "A"
+name = "SEAS THE DAY"
+callsign = "EXMP117"
+shiptype = 60
+destination = "MADE UP PORT"
+size = { to_bow = 141, to_stern = 34, to_port = 15, to_starboard = 11 }
+start_min = 18
+route = [
+    { lat = 40.135, lon = -40.03, knots = 18 },
+    { lat = 40.04, lon = -40.012, knots = 14 },
+    { lat = 40.014, lon = -39.99, knots = 8 },
+    { lat = 40.006, lon = -39.98 },
+]
+
+[[ship]]
+mmsi = 235000118
+class = "A"
+name = "KNOT A FERRY"
+callsign = "EXMP118"
+shiptype = 60
+destination = "ISLAND PIER"
+size = { to_bow = 51, to_stern = 44, to_port = 7, to_starboard = 10 }
+start_min = 20
+route = [
+    { lat = 40.016, lon = -40.0, knots = 14 },
+    { lat = 40.05, lon = -40.04, knots = 14 },
+    { lat = 40.056, lon = -40.05 },
+]
+
+[[ship]]
+mmsi = 235000119
+class = "A"
+name = "FAST AND CURIOUS"
+callsign = "EXMP119"
+shiptype = 40
+destination = "ELSEWHERE"
+size = { to_bow = 63, to_stern = 17, to_port = 11, to_starboard = 13 }
+start_min = 33
+route = [
+    { lat = 40.012, lon = -39.985, knots = 30 },
+    { lat = 40.05, lon = -40.0, knots = 34 },
+    { lat = 40.3, lon = -40.03 },
+]
+
+[[ship]]
+mmsi = 235000120
+class = "A"
+name = "EXAMPLE VOYAGER"
+callsign = "EXMP120"
+shiptype = 69
+destination = "FAR AWAY"
+size = { to_bow = 223, to_stern = 67, to_port = 20, to_starboard = 16 }
+start_min = 12
+route = [
+    { lat = 40.11, lon = -39.985, knots = 12 },
+    { lat = 40.03, lon = -39.995, knots = 12 },
+    { lat = 39.99, lon = -40.5 },
+]
+
+[[ship]]
+mmsi = 235000121
+class = "A"
+name = "BOX CLEVER"
+callsign = "EXMP121"
+shiptype = 72
+destination = "MADE UP PORT"
+size = { to_bow = 152, to_stern = 148, to_port = 20, to_starboard = 28 }
+start_min = 16
+route = [
+    { lat = 40.02, lon = -40.09, knots = 9 },
+    { lat = 40.014, lon = -40.0, knots = 9 },
+    { lat = 40.02, lon = -39.94 },
+]
+
+[[ship]]
+mmsi = 235000122
+class = "A"
+name = "TUGBOAT WILLIE"
+callsign = "EXMP122"
+shiptype = 52
+destination = "HARBOUR"
+size = { to_bow = 15, to_stern = 12, to_port = 4, to_starboard = 6 }
+start_min = 22
+route = [
+    { lat = 40.022, lon = -40.07, knots = 8.5 },
+    { lat = 40.016, lon = -40.0, knots = 8.5 },
+    { lat = 40.02, lon = -39.945 },
+]
+
+[[ship]]
+mmsi = 235000123
+class = "A"
+name = "HARD GRAFT"
+callsign = "EXMP123"
+shiptype = 31
+destination = "HARBOUR"
+size = { to_bow = 8, to_stern = 24, to_port = 5, to_starboard = 7 }
+start_min = 15
+route = [
+    { lat = 40.012, lon = -39.99, knots = 6 },
+    { lat = 40.05, lon = -39.955, knots = 6 },
+    { lat = 40.08, lon = -39.965 },
+]
+
+[[ship]]
+mmsi = 235000124
+class = "A"
+name = "SAND WITCH"
+callsign = "EXMP124"
+shiptype = 33
+destination = "DREDGING AREA"
+size = { to_bow = 65, to_stern = 25, to_port = 6, to_starboard = 12 }
+start_min = 5
+route = [
+    { lat = 40.024, lon = -39.975, knots = 2 },
+    { lat = 40.036, lon = -39.97, knots = 2 },
+    { lat = 40.05, lon = -39.97 },
+]
+
+[[ship]]
+mmsi = 235000125
+class = "A"
+name = "NOT SO COVERT"
+callsign = "EXMP125"
+shiptype = 35
+size = { to_bow = 20, to_stern = 90, to_port = 7, to_starboard = 7 }
+start_min = 26
+route = [
+    { lat = 40.125, lon = -40.06, knots = 15 },
+    { lat = 40.09, lon = -40.02, knots = 15 },
+    { lat = 40.0, lon = -40.6 },
+]
+
+[[ship]]
+mmsi = 235000126
+class = "A"
+name = "NET GAIN"
+callsign = "EXMP126"
+shiptype = 30
+destination = "FISHING GROUNDS"
+size = { to_bow = 8, to_stern = 14, to_port = 3, to_starboard = 4 }
+start_min = 3
+route = [
+    { lat = 40.045, lon = -40.02, knots = 4 },
+    { lat = 40.07, lon = -40.03, knots = 4 },
+    { lat = 40.12, lon = -40.02 },
+]
+
+[[ship]]
+mmsi = 235000127
+class = "A"
+name = "CODFATHER"
+callsign = "EXMP127"
+shiptype = 30
+destination = "FISHING GROUNDS"
+size = { to_bow = 9, to_stern = 10, to_port = 2, to_starboard = 4 }
+start_min = 2
+route = [
+    { lat = 40.1, lon = -40.035, knots = 3 },
+    { lat = 40.118, lon = -40.01, knots = 3 },
+    { lat = 40.13, lon = -39.98 },
+]
+
+[[ship]]
+mmsi = 235000128
+class = "A"
+start_min = 20
+route = [
+    { lat = 40.1, lon = -40.0, knots = 11 },
+    { lat = 40.02, lon = -40.045, knots = 11 },
+    { lat = 40.0, lon = -40.5 },
+]
+
+[[ship]]
+mmsi = 235000129
+class = "A"
+name = "LATE TO THE PARTY"
+callsign = "EXMP129"
+shiptype = 73
+destination = "MADE UP PORT"
+size = { to_bow = 102, to_stern = 18, to_port = 7, to_starboard = 12 }
+start_min = 22
+details_after_min = 60
+route = [
+    { lat = 40.13, lon = -39.985, knots = 10 },
+    { lat = 40.06, lon = -40.01, knots = 10 },
+    { lat = 40.03, lon = -40.01 },
+]
+
+[[ship]]
+mmsi = 235000130
+class = "B"
+name = "SAILS PITCH"
+callsign = "EXMP130"
+shiptype = 36
+size = { to_bow = 5, to_stern = 6, to_port = 1, to_starboard = 2 }
+start_min = 4
+route = [
+    { lat = 40.03, lon = -40.03, knots = 5 },
+    { lat = 40.06, lon = -40.0, knots = 5 },
+    { lat = 40.09, lon = -40.01 },
+]
+
+[[ship]]
+mmsi = 235000131
+class = "B"
+name = "WIND BREAKER"
+callsign = "EXMP131"
+shiptype = 36
+size = { to_bow = 5, to_stern = 4, to_port = 1, to_starboard = 2 }
+start_min = 10
+route = [
+    { lat = 40.035, lon = -40.045, knots = 4 },
+    { lat = 40.05, lon = -40.02, knots = 4 },
+    { lat = 40.1, lon = -40.02 },
+]
+
+[[ship]]
+mmsi = 235000132
+class = "B"
+name = "NAUTI BUOY"
+callsign = "EXMP132"
+shiptype = 37
+size = { to_bow = 3, to_stern = 5, to_port = 1, to_starboard = 1 }
+start_min = 20
+route = [
+    { lat = 40.03, lon = -39.955, knots = 6 },
+    { lat = 40.045, lon = -39.965, knots = 6 },
+    { lat = 40.12, lon = -39.98 },
+]
+
+[[ship]]
+mmsi = 235000133
+class = "B"
+name = "PIER PRESSURE"
+callsign = "EXMP133"
+shiptype = 37
+size = { to_bow = 4, to_stern = 8, to_port = 2, to_starboard = 2 }
+route = [{ lat = 40.0075, lon = -40.012 }]
+
+[[ship]]
+mmsi = 235000134
+class = "B"
+name = "USAIN BOAT"
+callsign = "EXMP134"
+shiptype = 37
+size = { to_bow = 8, to_stern = 2, to_port = 1, to_starboard = 2 }
+start_min = 35
+route = [
+    { lat = 40.05, lon = -39.99, knots = 22 },
+    { lat = 40.03, lon = -40.03, knots = 22 },
+    { lat = 40.01, lon = -40.3 },
+]
+
+[[ship]]
+mmsi = 235000135
+class = "B"
+name = "BOW MOVEMENT"
+callsign = "EXMP135"
+shiptype = 36
+size = { to_bow = 3, to_stern = 11, to_port = 1, to_starboard = 3 }
+route = [{ lat = 40.0075, lon = -40.015 }]
+
+[[ship]]
+mmsi = 235000136
+class = "B"
+start_min = 8
+route = [
+    { lat = 40.085, lon = -39.975, knots = 5 },
+    { lat = 40.05, lon = -39.985, knots = 5 },
+    { lat = 40.03, lon = -39.98 },
+]
+
+[[ship]]
+mmsi = 235000137
+class = "A"
+name = "SHIP HAPPENS"
+callsign = "EXMP137"
+shiptype = 70
+destination = "SOMEWHERE ELSE"
+size = { to_bow = 89, to_stern = 41, to_port = 11, to_starboard = 11 }
+start_min = 1
+route = [
+    { lat = 40.09, lon = -40.01, knots = 12 },
+    { lat = 40.1, lon = -40.01 },
+]
+
+[[ship]]
+mmsi = 235000138
+class = "A"
+name = "UNSINKABLE TOO"
+callsign = "EXMP138"
+shiptype = 60
+destination = "SOMEWHERE ELSE"
+size = { to_bow = 63, to_stern = 137, to_port = 13, to_starboard = 20 }
+start_min = 4
+route = [
+    { lat = 40.09, lon = -40.01, knots = 12 },
+    { lat = 40.1, lon = -40.01 },
+]
+
+[[ship]]
+mmsi = 235000139
+class = "A"
+name = "COASTAL DRIFT"
+callsign = "EXMP139"
+shiptype = 70
+destination = "SOMEWHERE ELSE"
+size = { to_bow = 25, to_stern = 65, to_port = 7, to_starboard = 8 }
+start_min = 7
+route = [
+    { lat = 40.09, lon = -40.01, knots = 12 },
+    { lat = 40.1, lon = -40.01 },
+]
+
+[[ship]]
+mmsi = 235000140
+class = "A"
+name = "GULL FRIEND"
+callsign = "EXMP140"
+shiptype = 37
+destination = "SOMEWHERE ELSE"
+size = { to_bow = 2, to_stern = 7, to_port = 2, to_starboard = 1 }
+start_min = 10
+route = [
+    { lat = 40.09, lon = -40.01, knots = 12 },
+    { lat = 40.1, lon = -40.01 },
+]
+
+[[ship]]
+mmsi = 235000141
+class = "A"
+name = "BERTH CONTROL"
+callsign = "EXMP141"
+shiptype = 52
+destination = "SOMEWHERE ELSE"
+size = { to_bow = 23, to_stern = 7, to_port = 3, to_starboard = 2 }
+start_min = 14
+route = [
+    { lat = 40.09, lon = -40.01, knots = 12 },
+    { lat = 40.1, lon = -40.01 },
+]
+
+[[ship]]
+mmsi = 235000142
+class = "A"
+name = "MOOR OR LESS"
+callsign = "EXMP142"
+shiptype = 80
+destination = "SOMEWHERE ELSE"
+size = { to_bow = 73, to_stern = 37, to_port = 11, to_starboard = 7 }
+start_min = 18
+route = [
+    { lat = 40.09, lon = -40.01, knots = 12 },
+    { lat = 40.1, lon = -40.01 },
+]
+
+[[ship]]
+mmsi = 235000143
+class = "A"
+name = "DECKED OUT"
+callsign = "EXMP143"
+shiptype = 37
+destination = "SOMEWHERE ELSE"
+size = { to_bow = 2, to_stern = 11, to_port = 1, to_starboard = 2 }
+start_min = 22
+route = [
+    { lat = 40.09, lon = -40.01, knots = 12 },
+    { lat = 40.1, lon = -40.01 },
+]
+
+[[ship]]
+mmsi = 235000144
+class = "A"
+name = "CARGO CULT"
+callsign = "EXMP144"
+shiptype = 74
+destination = "SOMEWHERE ELSE"
+size = { to_bow = 124, to_stern = 26, to_port = 13, to_starboard = 12 }
+start_min = 24
+route = [
+    { lat = 40.09, lon = -40.01, knots = 12 },
+    { lat = 40.1, lon = -40.01 },
+]
+
+[[ship]]
+mmsi = 235000145
+class = "A"
+name = "AFT AND RUN"
+callsign = "EXMP145"
+shiptype = 51
+destination = "SOMEWHERE ELSE"
+size = { to_bow = 7, to_stern = 10, to_port = 2, to_starboard = 1 }
+start_min = 27
+route = [
+    { lat = 40.09, lon = -40.01, knots = 12 },
+    { lat = 40.1, lon = -40.01 },
+]
+
+# A base station sends the time.
+[[raw]]
+at_min = 1
+text = '{"type":4,"mmsi":2350001,"lat":40.0,"lon":-39.99,"timestamp":"2026-01-01T00:01:00Z"}'
