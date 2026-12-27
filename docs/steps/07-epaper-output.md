@@ -32,8 +32,16 @@ The HAT plugs onto the 40-pin header. Also check the driver board's switches aga
 | Fast | 1.5 s |
 | Partial | 0.4 s; needs a full refresh after several |
 
-Waveshare recommends at least **180 s between refreshes**, at least one refresh every 24 hours, and putting
-the panel to sleep in between. It doesn't say whether partial refreshes are exempt from the 180 s. After sleep it must be initialised again before drawing.
+**Our minimum is 5 s between refreshes**, full or partial. This is the user's choice.
+
+Waveshare recommends at least 180 s, and doesn't say whether partial refreshes are exempt. Short tests at closer gaps
+looked fine, but the long-term effect is unknown. The panel is rated for 1,000,000 refreshes or 5 years, and a refresh every
+5 s without a break would use those up in about 2 months. So refresh only when something worth showing has changed.
+
+Waveshare also recommends at least one refresh every 24 hours, and putting the panel to sleep in between. After sleep it must
+be initialised again before drawing.
+
+**To do:** the code still uses 180 s, for its warning and as the default for `--refresh-gap`.
 
 ## Driver
 

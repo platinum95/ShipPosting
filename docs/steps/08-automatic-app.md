@@ -18,15 +18,14 @@ Starting values, all configurable:
 2. Otherwise alternate table and map every 5 minutes.
 3. Use a full refresh when switching screens, and a partial one for changes within a screen, such as positions,
    speeds, ages or a name arriving late. After 5 partials in a row, make the next one full.
-4. Full and partial have separate minimum gaps. Both start at 180 s (Waveshare's recommendation). An update
+4. Full and partial have separate minimum gaps. Both start at 5 s ([why](07-epaper-output.md#refresh-limits)). An update
    blocked by a gap happens as soon as it ends, using the latest data.
 5. Skip a refresh when the image is unchanged, but do one at least every 24 hours.
 6. If no AIS messages arrive for 15 minutes, show "no signal" with the time since the last one.
 
-**Open decision:** rule 4 means a passing ship can appear up to 3 minutes late. First try enlarging the
-geofence so ships trigger it before they are visible. If that isn't enough, decide with the user whether
-to shorten either gap. Partial refresh makes frequent updates look good, but Waveshare doesn't say it is exempt from
-the 180 s, so the effect on panel life is unknown.
+**Open decision:** the 5 s minimum lets a passing ship appear almost at once, but in busy traffic something changes nearly all
+the time. Refreshing every 5 s would wear the panel out in months. Decide which changes are worth a refresh, for example a
+geofence entry at once but new ages and positions less often.
 
 The scheduler is pure logic like the tracker: it takes time and events, and returns what to draw.
 

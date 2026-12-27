@@ -104,4 +104,4 @@ Do step 2 early. Reception with our antenna is the biggest unknown, and nothing 
 - [x] Home location, map area and geofence: set in `config.toml`. Adjust the geofence once we see real traffic.
 - [x] Exact display revision: 7.5" V2, and Waveshare's current V2 code suits it (step 7).
 - [ ] Is the 433 MHz antenna good enough? Needs the final location. (step 2)
-- [ ] How often may we refresh, for full and for partial? (step 8)
+- [x] How often may we refresh? At most every 5 s, full or partial. User's choice; see [step 7](steps/07-epaper-output.md#refresh-limits).
