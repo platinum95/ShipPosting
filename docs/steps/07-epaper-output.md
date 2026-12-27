@@ -116,4 +116,5 @@ Tested on 2026-12-27.
 - One full and 29 partial refreshes, about 0.46 s apart with sleep in between, left little or no ghosting. Only a small part
   of the screen changed each time.
 - The table screen with simulated ships works too. One partial refresh filled the empty table without flashing, in solid black.
-- With no display connected at all, the app gives an error after 32 s and exits.
+- With no display connected at all, the app gives an error after 32 s and exits. We skipped the test with the driver board
+  fitted but its panel unplugged, where the BUSY pin may behave differently.
