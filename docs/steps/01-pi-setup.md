@@ -10,7 +10,7 @@
 
 ## Tasks
 
-1. Flash **Raspberry Pi OS Lite, 64-bit** with Raspberry Pi Imager. Set hostname, user, Wi-Fi and SSH key there.
+1. Flash **Raspberry Pi OS Lite, 64-bit** with the flash script below.
 2. Confirm SSH from the PC, and connect the SDR.
 3. Run the setup script below, and reboot if it says to.
 4. Record baselines below: OS version, `uname -m`, `free -h`, `systemd-analyze`.
@@ -20,15 +20,32 @@ Keep Wi-Fi on until step 9. Don't store Wi-Fi details or keys in the project.
 The Pi currently runs the 32-bit OS it was already flashed with, and will be reflashed later. Until then, builds from
 step 3 won't run on it, because they are 64-bit.
 
+## Flash script
+
+`flash-pizero.sh` writes the 64-bit OS to an SD card and sets up the user, SSH keys and Wi-Fi. It **erases the card**, so
+copy anything you want to keep off it first. Use `lsblk` to find the card's device name:
+
+```bash
+sudo ./flash-pizero.sh -H HOSTNAME /dev/sdX
+```
+
+It asks for the Wi-Fi details and login password, checks the image's checksum, and refuses internal drives. It also puts
+a copy of the setup script on the card. Raspberry Pi Imager works too.
+
+Status: its options, refusals and the files it writes were tested against an image file. **Verify** it on a real card
+and Pi.
+
 ## Setup script
 
 `scripts/pi-setup.sh` updates packages, enables SPI, and installs and configures AIS-catcher (step 2). It is written
 for both 32-bit and 64-bit Raspberry Pi OS, is safe to rerun, and never reboots or touches Wi-Fi.
 
 ```bash
-scp scripts/pi-setup.sh user@host:
-ssh -t user@host ./pi-setup.sh --slim
+ssh -t user@host bash /boot/firmware/pi-setup.sh --slim
 ```
+
+On a new card it first waits for the first-boot configuration to finish. If the card was made another way, or the script
+has changed since, copy it over with `scp scripts/pi-setup.sh user@host:` and run `./pi-setup.sh` instead.
 
 `--slim` is optional. It turns off Bluetooth, audio, HDMI graphics, background update timers and other things a
 headless Pi doesn't need.
@@ -36,8 +53,6 @@ headless Pi doesn't need.
 The script stops if AIS-catcher's installer has changed since we read it. Read the new one, then update the checksum
 in the script. The AIS-catcher package itself is always the latest development build, so its version can differ after
 a reflash.
-
-Reflashing erases the card, so copy anything you want to keep off it first.
 
 ## Done when
 

@@ -2,8 +2,8 @@
 # Sets up a freshly flashed Pi for ShipPosting: package updates, SPI, AIS-catcher and
 # its service. Runs on the Pi, on 32-bit or 64-bit Raspberry Pi OS, and is safe to rerun.
 #
-#   scp scripts/pi-setup.sh user@host:
-#   ssh -t user@host ./pi-setup.sh
+# flash-pizero.sh puts a copy on the card:
+#   ssh -t user@host bash /boot/firmware/pi-setup.sh --slim
 #
 # Options:
 #   --slim                  Also turn off services and hardware a headless Pi doesn't need
@@ -36,6 +36,11 @@ die() { echo "Error: $*" >&2; exit 1; }
 [ "$EUID" -ne 0 ] || die "run this as your normal user; it uses sudo where needed"
 grep -qa 'Raspberry Pi' /proc/device-tree/model 2>/dev/null || die "this isn't a Raspberry Pi"
 command -v raspi-config >/dev/null || die "raspi-config is missing; is this Raspberry Pi OS?"
+
+# On a new card, let the first-boot configuration finish before changing anything.
+if command -v cloud-init >/dev/null; then
+    cloud-init status --wait >/dev/null || echo "Warning: first-boot setup reported a problem; see: cloud-init status --long"
+fi
 
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
