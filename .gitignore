@@ -1,0 +1,5 @@
+/target/
+
+# These reveal the home location
+/config.toml
+/recordings/
