@@ -92,7 +92,7 @@ With networking off, the Pi can't fetch the time and its clock may be wrong afte
 | 4 | [Testbed](steps/04-testbed.md) | 3 | Done on the PC; Pi checks open |
 | 5 | [Ship tracker](steps/05-ship-tracker.md) | 4; real data from 2 is helpful | Done with simulated data; check with a real recording |
 | 6 | [Screens](steps/06-screens.md) | 4, 5 | Done with simulated data; check with a real recording |
-| 7 | [E-paper output](steps/07-epaper-output.md) | 1, 4 | Not started |
+| 7 | [E-paper output](steps/07-epaper-output.md) | 1, 4 | Works on the panel; unplugged test and partial limit open |
 | 8 | [Automatic app](steps/08-automatic-app.md) | 5, 6 (7 for the real panel) | Not started |
 | 9 | [Unattended deployment](steps/09-deployment.md) | 7, 8 | Not started |
 
@@ -102,6 +102,6 @@ Do step 2 early. Reception with our antenna is the biggest unknown, and nothing 
 ## Open questions
 
 - [x] Home location, map area and geofence: set in `config.toml`. Adjust the geofence once we see real traffic.
-- [ ] Exact display revision (step 7).
+- [x] Exact display revision: 7.5" V2, and Waveshare's current V2 code suits it (step 7).
 - [ ] Is the 433 MHz antenna good enough? Needs the final location. (step 2)
 - [ ] How often may we refresh, for full and for partial? (step 8)

@@ -44,6 +44,18 @@ impl Frame {
         &self.bits
     }
 
+    /// Turned a quarter anticlockwise, so that the top edge ends up on the left.
+    pub fn rotated_left(&self) -> Self {
+        let mut rotated = Self::with_size(self.height, self.width);
+        let row_bytes = rotated.width.div_ceil(8) as usize;
+        for (i, _) in self.pixels().enumerate().filter(|(_, ink)| *ink) {
+            let (x, y) = (i % self.width as usize, i / self.width as usize);
+            let row = self.width as usize - 1 - x;
+            rotated.bits[row * row_bytes + y / 8] |= 0x80 >> (y % 8);
+        }
+        rotated
+    }
+
     /// Whether each pixel is ink, row by row from the top left.
     pub fn pixels(&self) -> impl Iterator<Item = bool> + '_ {
         let row_bytes = self.width.div_ceil(8) as usize;
@@ -107,6 +119,28 @@ mod tests {
             .filter_map(|(i, ink)| ink.then_some(i))
             .collect();
         assert_eq!(ink, [0, 19]);
+    }
+
+    #[test]
+    fn rotates_left() {
+        let ink = |frame: &Frame| -> Vec<(usize, usize)> {
+            let width = frame.width() as usize;
+            let pixels = frame.pixels().enumerate();
+            pixels
+                .filter_map(|(i, ink)| ink.then_some((i % width, i / width)))
+                .collect()
+        };
+        let mut frame = Frame::new();
+        // An L in the top left corner, so that a mirrored result differs too.
+        let points = [(0, 0), (0, 1), (0, 2), (1, 2)];
+        frame
+            .draw_iter(points.map(|(x, y)| Pixel(Point::new(x, y), BinaryColor::On)))
+            .unwrap();
+        let rotated = frame.rotated_left();
+        assert_eq!((rotated.width(), rotated.height()), (800, 480));
+        assert_eq!(ink(&rotated), [(2, 478), (0, 479), (1, 479), (2, 479)]);
+        let full_turn = rotated.rotated_left().rotated_left().rotated_left();
+        assert_eq!(full_turn, frame);
     }
 
     #[test]

@@ -18,6 +18,7 @@ src/message.rs     JSON parsing
 src/tracker.rs     ship state and geofence
 src/scheduler.rs   what to show, and when
 src/render/        one module per screen
+src/pattern.rs     test pattern for checking a display
 src/output/        output trait; epaper, window and png modules
 scenarios/         simulated ship scenarios
 config.example.toml
@@ -32,7 +33,7 @@ Two Cargo features keep each machine's build free of what it can't use:
 
 | Feature | Adds | Built for |
 |---|---|---|
-| `epaper` | `epdsi`, `linux-embedded-hal` | Pi |
+| `epaper` | `epdsi`, `embedded-hal`, `linux-embedded-hal`, `signal-hook` | Pi |
 | `window` (on by default) | `minifb` | PC |
 
 Pi builds therefore need `--no-default-features --features epaper`.
@@ -70,12 +71,12 @@ Set `RUST_LOG=debug` for more logging.
 ## Done when
 
 - [x] `cargo test` and `cargo clippy` pass on the PC.
-- [ ] The deploy script puts a working binary on the Pi.
+- [x] The deploy script puts a working binary on the Pi.
 - [x] A bad config gives a clear error.
 
 ## Results
 
 - The static Pi build works and passes the tests under `qemu-aarch64`. The binary is about 1.6 MB.
-- The deploy script was tested only with a stand-in for `ssh`, not on the Pi. **Verify** there, including that the
-  Pi's user can run `sudo systemctl` without a password once the service exists (step 9).
+- The deploy script works on the Pi. **Verify** that the Pi's user can run `sudo systemctl` without a password once the
+  service exists (step 9).
 - The config has the home position, geofence and UDP address so far. Later steps add their own settings.

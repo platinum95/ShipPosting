@@ -2,6 +2,8 @@
 
 #[cfg(feature = "window")]
 mod emulator;
+#[cfg(feature = "epaper")]
+pub mod epaper;
 mod limits;
 pub mod png;
 #[cfg(feature = "window")]
@@ -19,7 +21,7 @@ use crate::frame::Frame;
 use limits::RefreshLimits;
 
 /// How the panel changes to the new image.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, clap::ValueEnum)]
 pub enum RefreshMode {
     /// Flashes the whole panel and clears ghosting.
     Full,

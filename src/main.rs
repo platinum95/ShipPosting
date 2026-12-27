@@ -15,7 +15,8 @@ use shipposting::input::sim::{Scenario, SimInput};
 use shipposting::input::udp::UdpInput;
 use shipposting::input::{InputError, MessageInput, MessageSink};
 use shipposting::output::png::PngOutput;
-use shipposting::output::{self, DisplayOutput, OutputError};
+use shipposting::output::{self, DisplayOutput, OutputError, RefreshMode};
+use shipposting::pattern;
 use shipposting::render::{MapSettings, Screen};
 use shipposting::tracker::Tracker;
 
@@ -72,6 +73,10 @@ struct Args {
     /// Seconds between refreshes. Below 180 is too often for the real panel
     #[arg(long, value_name = "SECONDS", default_value_t = 180)]
     refresh_gap: u64,
+
+    /// Show a test pattern instead of ships, once for each refresh mode listed
+    #[arg(long, value_name = "MODES", value_enum, value_delimiter = ',')]
+    test_pattern: Vec<RefreshMode>,
 }
 
 #[derive(Clone, Copy, PartialEq, ValueEnum)]
@@ -91,6 +96,9 @@ enum Output {
     /// A window that imitates the panel
     #[cfg(feature = "window")]
     Window,
+    /// The real panel
+    #[cfg(feature = "epaper")]
+    Epaper,
 }
 
 #[derive(Clone, Copy, ValueEnum)]
@@ -133,6 +141,9 @@ fn main() -> ExitCode {
 }
 
 fn run(args: &Args) -> Result<(), String> {
+    if !args.test_pattern.is_empty() {
+        return show_test_pattern(args);
+    }
     let config = Config::load(&args.config).map_err(|e| e.to_string())?;
     if args.input == Input::Udp && args.speed != 1.0 {
         return Err("--speed only works with --input replay or sim".into());
@@ -176,6 +187,20 @@ fn run(args: &Args) -> Result<(), String> {
     }
 }
 
+fn show_test_pattern(args: &Args) -> Result<(), String> {
+    let clock = Clock::new(args.speed);
+    let mut output = open_output(args, clock)?;
+    let (event_sender, events) = mpsc::channel();
+    let (frame_sender, frames) = mpsc::channel();
+    let modes = args.test_pattern.clone();
+    let gap = Duration::from_secs(args.refresh_gap);
+    thread::spawn(move || pattern::run(&modes, &frame_sender, &events, &clock, gap));
+    match output::run(output.as_mut(), &frames, &event_sender, &clock) {
+        Ok(()) | Err(OutputError::Closed) => Ok(()),
+        Err(OutputError::Failed(e)) => Err(e),
+    }
+}
+
 fn open_input(args: &Args, config: &Config) -> Result<Box<dyn MessageInput>, String> {
     Ok(match args.input {
         Input::Udp => {
@@ -211,5 +236,7 @@ fn open_output(args: &Args, clock: Clock) -> Result<Box<dyn DisplayOutput>, Stri
                 Err(OutputError::Closed) => return Err("the window closed".into()),
             }
         }
+        #[cfg(feature = "epaper")]
+        Output::Epaper => Box::new(output::epaper::EpaperOutput::open()?),
     })
 }

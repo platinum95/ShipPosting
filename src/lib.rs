@@ -8,5 +8,6 @@ pub mod frame;
 pub mod input;
 pub mod message;
 pub mod output;
+pub mod pattern;
 pub mod render;
 pub mod tracker;
