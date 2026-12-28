@@ -31,6 +31,22 @@ pub struct Scenario {
     /// Messages to send exactly as written, for testing odd ones.
     #[serde(default)]
     pub raw: Vec<Raw>,
+    /// Times when nothing is received, as if the antenna were unplugged.
+    #[serde(default)]
+    pub silence: Vec<Silence>,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Silence {
+    pub from_min: f64,
+    pub to_min: f64,
+}
+
+impl Silence {
+    fn contains(&self, seconds: f64) -> bool {
+        (self.from_min * 60.0..self.to_min * 60.0).contains(&seconds)
+    }
 }
 
 #[derive(Debug, Clone, Deserialize)]
@@ -127,6 +143,14 @@ impl Scenario {
         for (i, raw) in scenario.raw.iter().enumerate() {
             check_minutes("at_min", raw.at_min).map_err(|e| format!("raw {}: {e}", i + 1))?;
         }
+        for (i, silence) in scenario.silence.iter().enumerate() {
+            check_minutes("from_min", silence.from_min)
+                .and_then(|()| check_minutes("to_min", silence.to_min))
+                .map_err(|e| format!("silence {}: {e}", i + 1))?;
+            if silence.from_min >= silence.to_min {
+                return Err(format!("silence {}: it ends before it starts", i + 1));
+            }
+        }
         Ok(scenario)
     }
 
@@ -144,6 +168,8 @@ impl Scenario {
             raw.filter(|(time, _)| *time < end)
                 .map(|(time, text)| (time, text.clone())),
         );
+        // Ships carry on in silence, so they have moved when we hear them again.
+        messages.retain(|(time, _)| !self.silence.iter().any(|s| s.contains(*time)));
         messages.sort_by(|a, b| a.0.total_cmp(&b.0));
         messages
             .into_iter()
@@ -364,12 +390,14 @@ impl Random {
 
 pub struct SimInput {
     messages: Vec<(Duration, String)>,
+    end: Duration,
 }
 
 impl SimInput {
     pub fn new(scenario: &Scenario) -> Self {
         Self {
             messages: scenario.messages(),
+            end: Duration::from_secs_f64(scenario.duration_min * 60.0),
         }
     }
 }
@@ -381,6 +409,8 @@ impl MessageInput for SimInput {
             clock.sleep_until(start + time);
             sink.send(message)?;
         }
+        // It may end in silence.
+        clock.sleep_until(start + self.end);
         Ok(())
     }
 }
@@ -508,6 +538,20 @@ mod tests {
     }
 
     #[test]
+    fn silence_drops_messages() {
+        let mut scenario = Scenario::parse(PASSING_SHIP).unwrap();
+        let all = scenario.messages();
+        let (from_min, to_min) = (5.0, 10.0);
+        scenario.silence = vec![Silence { from_min, to_min }];
+        let heard = scenario.messages();
+        let quiet = |time: &Duration| (300..600).contains(&time.as_secs());
+        assert!(all.iter().any(|(time, _)| quiet(time)));
+        // The others are exactly the same as without it.
+        let others = all.into_iter().filter(|(time, _)| !quiet(time));
+        assert_eq!(heard, others.collect::<Vec<_>>());
+    }
+
+    #[test]
     fn rejects_bad_scenarios() {
         let ship = "duration_min = 1\n[[ship]]\nmmsi = 1\nclass = \"A\"\n";
         let error = |route: &str| Scenario::parse(&format!("{ship}route = {route}")).unwrap_err();
@@ -519,5 +563,7 @@ mod tests {
         assert!(error(wait).contains("route point 1: wait_min"));
         let raw = "[{ lat = 1, lon = 1 }]\n[[raw]]\nat_min = nan\ntext = \"\"";
         assert!(error(raw).contains("raw 1: at_min"));
+        let silence = "[{ lat = 1, lon = 1 }]\n[[silence]]\nfrom_min = 2\nto_min = 1";
+        assert!(error(silence).contains("silence 1: it ends before"));
     }
 }

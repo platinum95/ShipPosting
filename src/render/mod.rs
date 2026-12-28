@@ -5,11 +5,13 @@
 
 mod geofence;
 mod map;
+mod nosignal;
 mod shapes;
 mod shiptype;
 mod table;
 mod text;
 
+use std::fmt;
 use std::time::Duration;
 
 use embedded_graphics::prelude::*;
@@ -35,6 +37,19 @@ pub enum Screen {
     Table,
     /// Where ships were in the last few minutes.
     Map,
+    /// No messages have arrived for a while.
+    NoSignal,
+}
+
+impl fmt::Display for Screen {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str(match self {
+            Self::Geofence => "geofence",
+            Self::Table => "table",
+            Self::Map => "map",
+            Self::NoSignal => "no signal",
+        })
+    }
 }
 
 /// Everything that a screen can show, at one moment.
@@ -48,16 +63,24 @@ pub struct Snapshot<'a> {
     pub ships: Vec<&'a Ship>,
     /// The latest ship to enter the geofence.
     pub entered: Option<&'a Ship>,
+    /// App time of the last readable message, from a ship or anything else.
+    pub last_message: Option<Duration>,
 }
 
 impl<'a> Snapshot<'a> {
     /// `entered` is the MMSI of the latest ship to enter the geofence.
-    pub fn new(tracker: &'a Tracker, entered: Option<u32>, now: Duration) -> Self {
+    pub fn new(
+        tracker: &'a Tracker,
+        entered: Option<u32>,
+        last_message: Option<Duration>,
+        now: Duration,
+    ) -> Self {
         Self {
             now,
             utc: tracker.utc(now),
             ships: tracker.ships(now),
             entered: entered.and_then(|mmsi| tracker.ship(mmsi, now)),
+            last_message,
         }
     }
 }
@@ -67,6 +90,7 @@ pub fn draw(screen: Screen, snapshot: &Snapshot, map: &MapSettings) -> Frame {
         Screen::Geofence => geofence::draw(snapshot),
         Screen::Table => table::draw(snapshot),
         Screen::Map => map::draw(snapshot, map),
+        Screen::NoSignal => nosignal::draw(snapshot),
     }
 }
 

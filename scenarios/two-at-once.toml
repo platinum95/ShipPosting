@@ -1,0 +1,46 @@
+# Two ships enter the geofence in config.example.toml from opposite sides, 10 to
+# 20 seconds apart. A third enters 3 minutes later, while the second is showing.
+
+seed = 6
+duration_min = 30
+
+[[ship]]
+mmsi = 235000041
+class = "A"
+name = "FIRST PAST"
+callsign = "EXMP41"
+shiptype = 70 # cargo
+destination = "SOMEWHERE EAST"
+size = { to_bow = 120, to_stern = 30, to_port = 14, to_starboard = 10 }
+route = [
+    { lat = 40.013, lon = -40.05, knots = 12 },
+    { lat = 40.013, lon = -39.94 },
+]
+
+[[ship]]
+mmsi = 235000042
+class = "A"
+name = "CLOSE SECOND"
+callsign = "EXMP42"
+shiptype = 60 # passenger
+destination = "SOMEWHERE WEST"
+size = { to_bow = 40, to_stern = 60, to_port = 10, to_starboard = 10 }
+start_min = 0.25
+route = [
+    { lat = 40.017, lon = -39.95, knots = 12 },
+    { lat = 40.017, lon = -40.06 },
+]
+
+[[ship]]
+mmsi = 235000043
+class = "A"
+name = "THIRD TIME LUCKY"
+callsign = "EXMP43"
+shiptype = 52 # tug
+destination = "SOMEWHERE EAST"
+size = { to_bow = 10, to_stern = 20, to_port = 5, to_starboard = 5 }
+start_min = 3.25
+route = [
+    { lat = 40.015, lon = -40.05, knots = 12 },
+    { lat = 40.015, lon = -39.94 },
+]

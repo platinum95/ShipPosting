@@ -6,7 +6,7 @@ use std::time::Duration;
 
 use clap::{Parser, ValueEnum};
 use log::{error, info};
-use shipposting::app::{self, Event, View};
+use shipposting::app::{self, Core, Event};
 use shipposting::clock::Clock;
 use shipposting::coast::CoastMap;
 use shipposting::config::Config;
@@ -18,6 +18,7 @@ use shipposting::output::png::PngOutput;
 use shipposting::output::{self, DisplayOutput, OutputError, RefreshMode};
 use shipposting::pattern;
 use shipposting::render::{MapSettings, Screen};
+use shipposting::scheduler::Scheduler;
 use shipposting::tracker::Tracker;
 
 /// Shows nearby ships on an e-paper display using AIS.
@@ -48,9 +49,9 @@ struct Args {
     #[arg(long, value_enum)]
     output: Output,
 
-    /// Which screen to show
-    #[arg(long, value_enum, default_value_t = ScreenArg::Table)]
-    screen: ScreenArg,
+    /// Stay on one screen, for testing. Normally the app chooses
+    #[arg(long, value_enum)]
+    screen: Option<ScreenArg>,
 
     /// Folder for --output png. Each run gets its own subfolder
     #[arg(long, value_name = "FOLDER", default_value = "out")]
@@ -70,14 +71,13 @@ struct Args {
     #[arg(long, default_value_t = 1.0, value_parser = parse_speed)]
     speed: f64,
 
-    /// Seconds between refreshes. Below 5 is too often for the real panel, and
-    /// a long run of short gaps wears it out
-    #[arg(long, value_name = "SECONDS", default_value_t = 180)]
-    refresh_gap: u64,
-
     /// Show a test pattern instead of ships, once for each refresh mode listed
     #[arg(long, value_name = "MODES", value_enum, value_delimiter = ',')]
     test_pattern: Vec<RefreshMode>,
+
+    /// Seconds between test patterns. Below 5 is too often for the real panel
+    #[arg(long, value_name = "SECONDS", default_value_t = 180)]
+    pattern_gap: u64,
 }
 
 #[derive(Clone, Copy, PartialEq, ValueEnum)]
@@ -170,17 +170,14 @@ fn run(args: &Args) -> Result<(), String> {
         // Fails only if the app is stopping anyway.
         let _ = input_events.send(Event::InputEnded);
     });
-    let min_gap = Duration::from_secs(args.refresh_gap);
-    let view = View {
-        screen: args.screen.into(),
-        map: MapSettings {
-            coast,
-            home: config.home,
-            geofence: config.geofence.clone(),
-        },
+    let map = MapSettings {
+        coast,
+        home: config.home,
+        geofence: config.geofence.clone(),
     };
-    let tracker = Tracker::new(config.geofence);
-    thread::spawn(move || app::run(&events, &frame_sender, &clock, min_gap, tracker, &view));
+    let scheduler = Scheduler::new(config.display.settings(), args.screen.map(Screen::from));
+    let core = Core::new(Tracker::new(config.geofence), scheduler, map);
+    thread::spawn(move || app::run(&events, &frame_sender, &clock, core));
 
     match output::run(output.as_mut(), &frames, &event_sender, &clock) {
         Ok(()) | Err(OutputError::Closed) => Ok(()),
@@ -194,7 +191,7 @@ fn show_test_pattern(args: &Args) -> Result<(), String> {
     let (event_sender, events) = mpsc::channel();
     let (frame_sender, frames) = mpsc::channel();
     let modes = args.test_pattern.clone();
-    let gap = Duration::from_secs(args.refresh_gap);
+    let gap = Duration::from_secs(args.pattern_gap);
     thread::spawn(move || pattern::run(&modes, &frame_sender, &events, &clock, gap));
     match output::run(output.as_mut(), &frames, &event_sender, &clock) {
         Ok(()) | Err(OutputError::Closed) => Ok(()),

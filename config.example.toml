@@ -23,3 +23,26 @@ points = [
     { lat = 40.02, lon = -39.98 },
     { lat = 40.02, lon = -40.02 },
 ]
+
+# When the display changes. All of these can be left out. The panel is rated for
+# 1,000,000 refreshes or 5 years, which is about 548 a day.
+[display]
+# How long a ship that enters the geofence stays on the display.
+geofence_hold_min = 5
+# How long it stays before a newer one can replace it.
+geofence_min_show_s = 30
+# Otherwise, switch between the table and the map this often.
+switch_min = 5
+# How often to refresh just for new ages, positions and speeds. With 2, there are
+# about 860 refreshes a day.
+update_min = 5
+# Say that there is no signal after this long without a message.
+no_signal_min = 15
+# Shortest time between refreshes, for full (flashing) and partial ones. At least
+# 5, to protect the panel.
+min_gap_full_s = 5
+min_gap_partial_s = 5
+# Partial refreshes in a row before a full one. At most 5.
+max_partials = 5
+# Refresh at least this often, even if nothing has changed. At most 24.
+max_gap_h = 24

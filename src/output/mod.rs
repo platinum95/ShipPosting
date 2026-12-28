@@ -19,6 +19,7 @@ use crate::app::{Event, EventSender};
 use crate::clock::Clock;
 use crate::frame::Frame;
 use limits::RefreshLimits;
+pub use limits::{MAX_PARTIALS, MIN_GAP};
 
 /// How the panel changes to the new image.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, clap::ValueEnum)]

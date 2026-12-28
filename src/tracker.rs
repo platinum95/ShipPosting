@@ -89,6 +89,22 @@ impl Ship {
         })
     }
 
+    /// How many of the details that rarely change we know, such as the name.
+    pub fn known_details(&self) -> usize {
+        let report = &self.report;
+        [
+            report.name.is_some(),
+            report.callsign.is_some(),
+            report.shiptype.is_some(),
+            report.destination.is_some(),
+            report.bow_stern.is_some(),
+            report.port_starboard.is_some(),
+        ]
+        .into_iter()
+        .filter(|known| *known)
+        .count()
+    }
+
     /// Time since the last message.
     pub fn age(&self, now: Duration) -> Duration {
         now.saturating_sub(self.last_heard)

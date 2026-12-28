@@ -10,4 +10,5 @@ pub mod message;
 pub mod output;
 pub mod pattern;
 pub mod render;
+pub mod scheduler;
 pub mod tracker;

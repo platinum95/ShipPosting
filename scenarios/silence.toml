@@ -1,0 +1,61 @@
+# The signal stops for 80 minutes, then returns. A ship passes through the
+# geofence in config.example.toml before the silence, during it (so we miss it),
+# and just after it. At the end, the signal stops again.
+
+seed = 5
+duration_min = 150
+
+[[silence]]
+from_min = 20
+to_min = 100
+[[silence]]
+from_min = 125
+to_min = 150
+
+# Always there, so it is what we hear when the signal returns.
+[[ship]]
+mmsi = 235000031
+class = "A"
+name = "FAITHFUL ANCHOR"
+callsign = "EXMP31"
+shiptype = 80 # tanker
+destination = "STAYING HERE"
+size = { to_bow = 150, to_stern = 30, to_port = 16, to_starboard = 14 }
+route = [{ lat = 40.035, lon = -40.01 }]
+
+[[ship]]
+mmsi = 235000032
+class = "A"
+name = "BEFORE SILENCE"
+callsign = "EXMP32"
+shiptype = 70 # cargo
+destination = "SOMEWHERE EAST"
+size = { to_bow = 90, to_stern = 20, to_port = 8, to_starboard = 8 }
+route = [
+    { lat = 40.015, lon = -40.05, knots = 12 },
+    { lat = 40.015, lon = -39.94 },
+]
+
+[[ship]]
+mmsi = 235000033
+class = "A"
+name = "NEVER HEARD"
+start_min = 50
+route = [
+    { lat = 40.015, lon = -40.05, knots = 12 },
+    { lat = 40.015, lon = -39.94 },
+]
+
+[[ship]]
+mmsi = 235000034
+class = "A"
+name = "AFTER SILENCE"
+callsign = "EXMP34"
+shiptype = 60 # passenger
+destination = "SOMEWHERE WEST"
+size = { to_bow = 40, to_stern = 60, to_port = 10, to_starboard = 10 }
+start_min = 103
+route = [
+    { lat = 40.015, lon = -39.94, knots = 12 },
+    { lat = 40.015, lon = -40.05 },
+]

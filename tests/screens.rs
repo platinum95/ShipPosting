@@ -34,15 +34,24 @@ fn draw_after(screen: Screen, messages: &[(Duration, String)], now: u64) -> Fram
     let now = Duration::from_secs(now);
     let mut tracker = Tracker::new(config.geofence);
     let mut entered = None;
+    let mut last_message = None;
     for (time, text) in messages.iter().filter(|(time, _)| *time <= now) {
         // Some are malformed on purpose.
-        if let Ok(Some(message)) = message::parse(text)
+        let Ok(message) = message::parse(text) else {
+            continue;
+        };
+        last_message = Some(*time);
+        if let Some(message) = message
             && let Some(entry) = tracker.apply(message, *time)
         {
             entered = Some(entry.mmsi);
         }
     }
-    draw(screen, &Snapshot::new(&tracker, entered, now), &map)
+    draw(
+        screen,
+        &Snapshot::new(&tracker, entered, last_message, now),
+        &map,
+    )
 }
 
 fn after_scenario(screen: Screen, name: &str, now: u64) -> Frame {
@@ -212,4 +221,20 @@ fn map_leaves_out_old_positions() {
     let empty = draw_after(Screen::Map, &[], 0);
     assert!(draw_after(Screen::Map, &messages, 300) != empty);
     assert!(draw_after(Screen::Map, &messages, 301) == empty);
+}
+
+#[test]
+fn no_signal() {
+    let messages = at_start(&[r#"{"type":4,"mmsi":2350001,"timestamp":"2026-01-01T00:05:00Z"}"#]);
+    let frame = draw_after(Screen::NoSignal, &messages, 20 * MINUTE);
+    check("no-signal", &frame);
+    // It has to refresh only when the text changes.
+    assert!(draw_after(Screen::NoSignal, &messages, 29 * MINUTE) == frame);
+    assert!(draw_after(Screen::NoSignal, &messages, 30 * MINUTE) != frame);
+}
+
+#[test]
+fn no_signal_since_starting() {
+    let frame = draw_after(Screen::NoSignal, &[], 3 * 60 * MINUTE);
+    check("no-signal-since-starting", &frame);
 }

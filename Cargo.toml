@@ -13,6 +13,10 @@ window = ["dep:minifb"]
 # The real e-paper panel. Pi only.
 epaper = ["dep:embedded-hal", "dep:epdsi", "dep:linux-embedded-hal", "dep:signal-hook"]
 
+# The tests run whole days of ships, which is slow without this.
+[profile.dev]
+opt-level = 1
+
 [dependencies]
 clap = { version = "4", features = ["derive"] }
 embedded-graphics = "0.8"
