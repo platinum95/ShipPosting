@@ -40,7 +40,7 @@ supported, so that probably means building from source or using Docker. **Verify
 
 TOML files in `scenarios/`, using a made-up location so they can be committed. Each ship has an MMSI, optional
 details, a route of waypoints with speeds and stops, a start time, and Class A or B. `[[raw]]` entries send any text as
-it is. Randomness uses a fixed seed.
+it is, and `[[silence]]` drops all messages for a while. Randomness uses a fixed seed.
 Messages follow roughly real timing: frequent positions, with details only every few minutes.
 
 Starting set:
@@ -52,7 +52,7 @@ Starting set:
 | `awkward-data` | No name, no size, longest names, details arriving late, malformed messages, things that aren't ships |
 | `moored-ships` | A ship moored in the geofence, and a ferry that arrives, stops and leaves |
 | `silence` | Signal stops, then returns |
-| `two-at-once` | A second entry while the first is showing |
+| `two-at-once` | A second and third entry while another ship is showing |
 
 ## Output modules
 
@@ -93,8 +93,10 @@ Emulated refreshes speed up too, so above about 60x they are too quick to see.
 |---|---|
 | `cargo run -- --config config.example.toml --input sim --output window --speed 60` | Simulated ships in the emulator |
 | `cargo run -- --config config.example.toml --input replay --recording FILE --output window` | A recording in the emulator |
-| `cargo run -- --config config.example.toml --input udp --output window --refresh-gap 10` | Live messages, updating more often than the default |
+| `cargo run -- --config config.example.toml --input udp --output window` | Live messages |
 | `cargo run -- --config config.example.toml --input sim --output png --speed 1000` | Save PNGs quickly |
+
+The app chooses the screen. Add `--screen table`, `map` or `geofence` to stay on one.
 
 Close the window or press Escape to quit. `cargo run -- --help` lists the rest.
 
@@ -109,7 +111,7 @@ Close the window or press Escape to quit. `cargo run -- --help` lists the rest.
 ## Done when
 
 - [x] `sim` and `replay` both drive the window and PNG outputs on the PC.
-- [ ] The same binary options work on the Pi with PNG output.
+- [x] The same binary options work on the Pi with PNG output.
 - [x] The same scenario and seed always produce the same messages.
 - [ ] Live messages from the Pi appear in the window on the PC.
 
@@ -117,8 +119,5 @@ Close the window or press Escape to quit. `cargo run -- --help` lists the rest.
 
 - Inputs `udp`, `replay` and `sim`, and outputs `png` and `window`, all work on the PC. UDP was tested with messages
   sent from the PC itself, not from the Pi or a real radio.
-- The `passing-ship`, `awkward-data`, `moored-ships` and `busy-port` scenarios exist. Add the others with the steps that need them;
-  `silence` needs a new scenario setting.
-- The tests also pass as a Pi build under emulation, but nothing has run on the Pi yet.
-- `src/app.rs` shows the screen picked with `--screen`. Step 8 replaces that choice, keeping its one-frame-at-a-time logic.
-- The `--refresh-gap` option is temporary too, until step 8 adds refresh settings.
+- All the scenarios in the table exist.
+- The tests also pass as a Pi build under emulation. On the Pi itself, simulated ships work with PNG and e-paper output.

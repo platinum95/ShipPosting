@@ -41,8 +41,8 @@ looked fine, but the long-term effect is unknown. The panel is rated for 1,000,0
 Waveshare also recommends at least one refresh every 24 hours, and putting the panel to sleep in between. After sleep it must
 be initialised again before drawing.
 
-The app warns below 5 s. `--refresh-gap` still defaults to 180 s, because until step 8 the app redraws after almost every
-message.
+The app warns below 5 s, and the config file doesn't accept less. [Step 8](08-automatic-app.md#how-often-to-refresh) decides
+what is worth a refresh.
 
 ## Driver
 
@@ -84,7 +84,7 @@ behind the same trait, so nothing else changes.
 ## Test pattern
 
 On the Pi, `~/shipposting/shipposting --output epaper --test-pattern full,partial` shows one pattern for each mode listed,
-180 s apart. `--refresh-gap` changes that. It works with the other outputs too, to compare with a PNG.
+180 s apart. `--pattern-gap` changes that. It works with the other outputs too, to compare with a PNG.
 
 ## Tasks
 

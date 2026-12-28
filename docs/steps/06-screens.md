@@ -54,10 +54,10 @@ Up to 20 rows: name, type, last seen as an age. Newest first. Shorten long text 
 
 ## Results
 
-- All three screens work on the PC, in `src/render/`. `--screen geofence`, `table` or `map` picks one until step 8.
+- All three screens work on the PC, in `src/render/`. Step 8 added a fourth, "no signal".
 - **Only tested with simulated ships.** There is no recording yet, because reception needs the
-  final location. Nothing has run on the Pi or the panel, but the tests, including the images, pass as a Pi build under
-  emulation.
+  final location. They have been shown on the panel (steps 7 and 8), and the tests, including the images, also pass
+  as a Pi build under emulation.
 - The real map is made: 20 x 32 km, centred on home, 16 kB. Harbours, piers and islands are clear, so it doesn't need
   OSM water areas. The upper parts of rivers are missing, which is fine at this size.
 - `tests/screens.rs` compares screens with the images in `tests/images/`. After a deliberate change, run

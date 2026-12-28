@@ -21,6 +21,7 @@ src/render/        one module per screen
 src/pattern.rs     test pattern for checking a display
 src/output/        output trait; epaper, window and png modules
 scenarios/         simulated ship scenarios
+examples/          prints a scenario's messages, for long runs
 config.example.toml
 ```
 

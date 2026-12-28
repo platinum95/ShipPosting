@@ -88,12 +88,12 @@ With networking off, the Pi can't fetch the time and its clock may be wrong afte
 |---|---|---|---|
 | 1 | [Pi setup](steps/01-pi-setup.md) | Pi | Done |
 | 2 | [AIS reception](steps/02-ais-reception.md) | 1 | Software working; antenna, reception and recording need the final location |
-| 3 | [Rust project and dev workflow](steps/03-rust-project.md) | 1 for deploying | Done on the PC; deploy not yet tried on the Pi |
-| 4 | [Testbed](steps/04-testbed.md) | 3 | Done on the PC; Pi checks open |
+| 3 | [Rust project and dev workflow](steps/03-rust-project.md) | 1 for deploying | Done |
+| 4 | [Testbed](steps/04-testbed.md) | 3 | Done, except live messages from the Pi to the PC |
 | 5 | [Ship tracker](steps/05-ship-tracker.md) | 4; real data from 2 is helpful | Done with simulated data; check with a real recording |
 | 6 | [Screens](steps/06-screens.md) | 4, 5 | Done with simulated data; check with a real recording |
 | 7 | [E-paper output](steps/07-epaper-output.md) | 1, 4 | Works on the panel; unplugged test and partial limit open |
-| 8 | [Automatic app](steps/08-automatic-app.md) | 5, 6 (7 for the real panel) | Not started |
+| 8 | [Automatic app](steps/08-automatic-app.md) | 5, 6 (7 for the real panel) | Works on the panel with simulated ships; 24-hour run not started, real ship needs the final location |
 | 9 | [Unattended deployment](steps/09-deployment.md) | 7, 8 | Not started |
 
 Steps 3 to 6, and most of 8, need only the PC.
